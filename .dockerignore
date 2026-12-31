@@ -1,0 +1,17 @@
+frontend/
+docs/
+scripts/
+infrastructure/
+.github/
+.git/
+backend/target/
+backend/data/
+.env
+.env.*
+**/.env
+**/.env.*
+.neon
+**/.neon
+.vercel
+**/.vercel
+*.log
