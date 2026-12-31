@@ -1,0 +1,23 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+.neon
+.vercel
+.railway
+*.pem
+*.key
+
+# Dependencies & builds
+node_modules/
+.next/
+target/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Local storage & dumps
+storage/
+*.dump
+*.sql.gz
+*.bak

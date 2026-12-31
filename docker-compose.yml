@@ -1,0 +1,105 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fightfor
+      POSTGRES_USER: fightfor_migrator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev_change_me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/setup_db_roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fightfor_migrator -d fightfor"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - private_net
+    # Not exposed to host internet — bind localhost only for local tooling.
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:-localdev_redis_change_me}"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-localdev_redis_change_me}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - private_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/docker/Dockerfile.backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+      DATABASE_URL: postgres://fightfor_app:${APP_DB_PASSWORD:-localdev_app_change_me}@postgres:5432/fightfor
+      REDIS_URL: redis://:${REDIS_PASSWORD:-localdev_redis_change_me}@redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - media_data:/app/data/media
+    networks:
+      - private_net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Intentionally NOT published publicly — reachable only via Next.js BFF on private_net.
+    expose:
+      - "8080"
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: ../infrastructure/docker/Dockerfile.backend
+    command: ["/app/fightfor-api", "worker"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://fightfor_app:${APP_DB_PASSWORD:-localdev_app_change_me}@postgres:5432/fightfor
+      REDIS_URL: redis://:${REDIS_PASSWORD:-localdev_redis_change_me}@redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    networks:
+      - private_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../infrastructure/docker/Dockerfile.frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8080
+      BRAND_NAME: ${BRAND_NAME:-FIGHTFOR}
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - private_net
+
+networks:
+  private_net:
+    driver: bridge
+
+volumes:
+  pgdata:
+  media_data:

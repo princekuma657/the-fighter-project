@@ -1,0 +1,8 @@
+node_modules
+.next
+test-results
+tests
+playwright.config.ts
+tsconfig.tsbuildinfo
+AGENTS.md
+.env*

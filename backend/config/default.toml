@@ -1,0 +1,75 @@
+# Non-secret platform defaults for the modular monolith.
+# Secrets MUST be supplied via environment variables or a secret manager.
+
+[brand]
+name = "The Fighter Project"
+tagline = "Built for fighters. Powered by people."
+support_email = ""
+site_url = "http://localhost:3000"
+country_launch = "IN"
+
+[compliance]
+domestic_only = true
+enabled_currencies = ["INR"]
+international_donations_enabled = false
+live_payments_enabled = false
+legal_entity_name = ""
+legal_registration_number = ""
+tax_exemption_claim_enabled = false
+tax_exemption_label = ""
+fcra_authorized = false
+contact_address = ""
+
+[payments]
+provider = "razorpay"
+mode = "sandbox"
+reservation_ttl_minutes = 15
+min_donation_paise = 10000      # INR 100.00
+max_donation_paise = 50000000   # INR 5,00,000.00
+razorpay_api_base = "https://api.razorpay.com/v1"
+
+[advertising]
+global_enabled = false
+global_kill_switch = true
+adsense_enabled = false
+meta_enabled = false
+require_consent = true
+
+[security]
+session_ttl_hours = 24
+admin_session_ttl_hours = 8
+reauth_window_minutes = 10
+max_request_body_bytes = 2097152
+max_upload_bytes = 10485760
+rate_limit_auth_per_minute = 10
+rate_limit_api_per_minute = 120
+rate_limit_checkout_per_minute = 20
+rate_limit_guest_lookup_per_minute = 15
+argon2_memory_kib = 19456
+argon2_iterations = 2
+argon2_parallelism = 1
+
+[storage]
+backend = "local"
+public_dir = "./data/media/public"
+private_dir = "./data/media/private"
+signed_url_ttl_seconds = 120
+
+[email]
+provider = "log"
+from_address = "no-reply@example.org"
+from_name = "The Fighter Project"
+max_retries = 5
+
+[server]
+host = "127.0.0.1"
+port = 8080
+request_timeout_seconds = 30
+allowed_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+cookie_secure = false
+cookie_domain = ""
+
+[worker]
+poll_interval_ms = 1000
+batch_size = 20
+reservation_sweep_seconds = 30
