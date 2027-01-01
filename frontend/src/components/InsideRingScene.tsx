@@ -12,8 +12,8 @@ const STAGES = [
     eyebrow: "Inside the ring",
     title: "Talent deserves opportunity.",
     body: "Before dawn across India, committed fighters lace up and step onto the canvas — driven by discipline regardless of income.",
-    image: "/images/story-ringwalk.webp",
-    alt: "Dramatic empty boxing ring corner with crimson and black ropes under a single overhead spotlight",
+    image: "/images/ring-entrance.webp",
+    alt: "Symmetrical view stepping up steel stairs into an empty championship boxing ring under a warm overhead spotlight",
   },
   {
     num: "02",

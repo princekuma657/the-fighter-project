@@ -94,34 +94,25 @@ export default function LoginPage() {
     <div className="grid min-h-screen bg-[#080808] p-3 pt-20 text-[#F5F5F7] sm:p-5 sm:pt-24 lg:grid-cols-2 lg:gap-8 lg:p-6 lg:pt-24">
       {/* Left Rounded Cinematic Editorial Panel */}
       <div className="relative flex h-56 items-end overflow-hidden rounded-[28px] bg-[#101012] p-6 sm:h-64 sm:p-10 lg:h-[calc(100svh-7.5rem)] lg:min-h-[600px] lg:rounded-[32px]">
-        <div
-          className="hero-ambient-spotlight pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        />
-        <span
-          aria-hidden="true"
-          className="font-poster pointer-events-none absolute inset-x-0 top-[14%] select-none text-center text-[clamp(4rem,13vw,11rem)] uppercase leading-[0.82] text-white/95"
-        >
-          FIGHT
-          <br />
-          FOR
-        </span>
         <Image
-          src="/images/boxer-hero.webp"
-          alt="Illustrative editorial boxing campaign silhouette"
+          src="/images/login-gloves.webp"
+          alt="Weathered matte-black and deep-crimson leather boxing gloves beside coiled hand wraps under warm studio rim lighting"
           fill
           priority
           sizes="(max-width: 1024px) 100vw, 50vw"
-          className="pointer-events-none object-contain object-bottom pt-6"
+          className="pointer-events-none object-cover object-center"
         />
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#080808]/90 via-[#080808]/35 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/92 via-[#080808]/25 to-[#080808]/20"
           aria-hidden="true"
         />
         <div className="relative z-10 max-w-sm">
-          <p className="text-xs font-medium text-white/85">The Fighter Project</p>
+          <p className="text-xs font-medium text-[#FF453A]">The Fighter Project</p>
           <p className="mt-1 text-lg font-semibold text-[#F5F5F7] sm:text-xl">
             Built for fighters. Powered by people.
+          </p>
+          <p className="mt-1.5 hidden text-xs leading-relaxed text-[#C7C7CC] sm:block">
+            Track your gear sponsorships, receipts, and verified delivery updates in one private space.
           </p>
         </div>
       </div>

@@ -57,8 +57,8 @@ export default async function FightersPage({
 
   return (
     <div className="relative overflow-hidden bg-[#050505] pb-24 pt-24 text-[#F5F5F7] sm:pt-32">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden opacity-[0.18]" aria-hidden="true">
-        <Image src="/images/story-training.jpg" alt="" fill sizes="100vw" className="atmospheric-photo-mask object-cover grayscale" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] overflow-hidden opacity-[0.30]" aria-hidden="true">
+        <Image src="/images/ring-entrance.webp" alt="" fill priority sizes="100vw" className="atmospheric-photo-mask object-cover object-center" />
       </div>
       <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-8">
         <div className="border-b border-white/[0.10] pb-7 sm:pb-8">

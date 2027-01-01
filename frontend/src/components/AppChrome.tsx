@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Footer } from "@/components/Footer";
+import { MotiveStickyNote } from "@/components/MotiveStickyNote";
 import { Navbar } from "@/components/Navbar";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
@@ -39,6 +40,7 @@ export function AppChrome({
         {children}
       </main>
       <Footer config={config} />
+      <MotiveStickyNote />
     </SmoothScrollProvider>
   );
 }
