@@ -1,19 +1,46 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useRef, useState } from "react";
+import { Flip, prefersReducedMotion, registerGsapPlugins, useGSAP } from "@/lib/motion";
 
 const AMOUNTS = [500, 1000, 2500, 5000];
 const ESTIMATED_GATEWAY_FEE_RATE = 0.02; // Illustrative ~2% gateway processing estimate
 
+/**
+ * Interactive 0% commission explainer using GSAP Flip pill indicator.
+ */
 export function CommissionExplainer() {
   const [amount, setAmount] = useState(1000);
+  const scopeRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const flipStateRef = useRef<Flip.FlipState | null>(null);
+
   const estFee = Math.round(amount * ESTIMATED_GATEWAY_FEE_RATE);
   const estGear = amount - estFee;
   const gearPercent = Math.round((estGear / amount) * 100);
 
+  const handleSelect = (val: number) => {
+    if (val === amount) return;
+    registerGsapPlugins();
+    if (pillRef.current && !prefersReducedMotion()) {
+      flipStateRef.current = Flip.getState(pillRef.current);
+    }
+    setAmount(val);
+  };
+
+  useGSAP(
+    () => {
+      registerGsapPlugins();
+      if (flipStateRef.current && !prefersReducedMotion()) {
+        Flip.from(flipStateRef.current, { duration: 0.36, ease: "power3.out", absolute: true });
+      }
+      flipStateRef.current = null;
+    },
+    { scope: scopeRef, dependencies: [amount] },
+  );
+
   return (
-    <div className="liquid-glass mt-8 min-w-0 rounded-[32px] p-5 sm:p-8 lg:p-10">
+    <div ref={scopeRef} className="liquid-glass mt-8 min-w-0 rounded-[32px] p-5 sm:p-8 lg:p-10">
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div className="min-w-0">
           <p className="text-xs font-medium text-[#FF453A]">Zero platform commission</p>
@@ -37,16 +64,17 @@ export function CommissionExplainer() {
               <button
                 key={val}
                 type="button"
-                onClick={() => setAmount(val)}
+                onClick={() => handleSelect(val)}
                 className={`relative rounded-full px-3 py-2 text-xs font-semibold tabular-nums transition-colors sm:px-4 ${
-                  active ? "text-[#050505]" : "text-[#C7C7CC] hover:text-[#F5F5F7]"
+                  active ? "text-[#080808]" : "text-[#C7C7CC] hover:text-[#F5F5F7]"
                 }`}
               >
                 {active && (
-                  <motion.span
-                    layoutId="commission-amount-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  <span
+                    ref={pillRef}
+                    data-flip-id="commission-active-pill"
                     className="absolute inset-0 rounded-full bg-[#F5F5F7]"
+                    aria-hidden="true"
                   />
                 )}
                 <span className="relative z-10">₹{val.toLocaleString("en-IN")}</span>
@@ -63,17 +91,13 @@ export function CommissionExplainer() {
           role="img"
           aria-label={`Illustrative breakdown: ${gearPercent} percent equipment and delivery, 2 percent estimated payment fee, 0 percent platform commission`}
         >
-          <motion.div
-            className="h-full bg-[#F5F5F7]"
-            initial={false}
-            animate={{ width: `${gearPercent}%` }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          <div
+            className="progress-bar-fill h-full bg-[#F5F5F7]"
+            style={{ width: `${gearPercent}%` }}
           />
-          <motion.div
-            className="h-full bg-[#FF453A]"
-            initial={false}
-            animate={{ width: `${100 - gearPercent}%` }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          <div
+            className="progress-bar-fill h-full bg-[#FF453A]"
+            style={{ width: `${100 - gearPercent}%` }}
           />
         </div>
 
@@ -86,7 +110,7 @@ export function CommissionExplainer() {
             <div className="mt-2 text-2xl font-semibold tabular-nums text-[#F5F5F7] sm:text-3xl">
               ₹{estGear.toLocaleString("en-IN")}
             </div>
-            <div className="mt-1 text-xs text-[#98989D]">~{gearPercent}% est. after payment fee</div>
+            <div className="mt-1 text-xs text-[#8E8E93]">~{gearPercent}% est. after payment fee</div>
           </div>
 
           <div className="rounded-[22px] border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
@@ -97,7 +121,7 @@ export function CommissionExplainer() {
             <div className="mt-2 text-2xl font-semibold tabular-nums text-[#F5F5F7] sm:text-3xl">
               ₹{estFee.toLocaleString("en-IN")}
             </div>
-            <div className="mt-1 text-xs text-[#98989D]">Actual fee varies by UPI / card</div>
+            <div className="mt-1 text-xs text-[#8E8E93]">Actual fee varies by UPI / card</div>
           </div>
 
           <div className="rounded-[22px] border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
@@ -108,12 +132,12 @@ export function CommissionExplainer() {
             <div className="mt-2 text-2xl font-semibold tabular-nums text-[#F5F5F7] sm:text-3xl">
               ₹0
             </div>
-            <div className="mt-1 text-xs text-[#98989D]">0% taken by The Fighter Project</div>
+            <div className="mt-1 text-xs text-[#8E8E93]">0% taken by The Fighter Project</div>
           </div>
         </div>
       </div>
 
-      <p className="mt-5 text-[11px] leading-relaxed text-[#98989D]">
+      <p className="mt-5 text-[11px] leading-relaxed text-[#8E8E93]">
         Illustrative estimate only — not a live transaction record. Exact payment gateway fees and
         net restricted funds are recorded per transaction in the public transparency ledger.
       </p>

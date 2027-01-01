@@ -50,6 +50,7 @@ async function fetchBackendJson<T>(path: string, revalidate = 0): Promise<T | nu
       next: revalidate > 0 ? { revalidate } : { revalidate: 0 },
       cache: revalidate > 0 ? "force-cache" : "no-store",
       headers,
+      signal: AbortSignal.timeout(4500),
     });
     if (!res.ok) return null;
     return (await res.json()) as T;

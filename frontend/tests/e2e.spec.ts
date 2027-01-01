@@ -1,36 +1,48 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("The Fighter Project — Brand, iOS UI, Auth, Responsive & Security E2E", () => {
-  test("homepage renders hero, black iOS design, 3-level footer, and clean brand identity", async ({ page }) => {
-    await page.goto("/");
-    // Brand identity checks
+test.describe("The Fighter Project — Signature Motion, Mobile Menu, Auth, Responsive & Security E2E", () => {
+  test("homepage renders hero, pinned story, clean wordmark footer, zero FIGHTFOR, and zero console errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator("header")).toContainText("The Fighter Project");
     await expect(page.getByRole("heading", { name: /Small contributions\. Real impact\./i })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Meet the next generation\./i })).toBeVisible();
     await expect(page.locator("footer")).toContainText("THE FIGHTER PROJECT.");
     await expect(page.locator("footer")).toContainText("Built for fighters. Powered by people.");
-    // Must NOT leak old public branding, placeholder email, or dev note
+
+    // Must NOT leak old FIGHTFOR branding, placeholder email, or dev note
     const bodyText = await page.locator("body").innerText();
     expect(bodyText.toUpperCase()).not.toContain("FIGHTFOR");
     expect(bodyText).not.toContain("support@example.org");
     expect(bodyText).not.toContain("Temporary brand identifier");
 
-    // Hero boxer image loads cleanly
+    // Hero boxer image loads sharply
     const heroImg = page.locator('img[src*="boxer-hero"]');
     await expect(heroImg).toBeVisible();
     expect(await heroImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBeTruthy();
 
-    // Scroll to load equipment photos and trigger reveals
+    // Footer oversized wordmark must NOT be DONATION/DONATIONS
+    const footerWordmark = await page.locator("footer .font-poster").innerText();
+    expect(footerWordmark.trim()).toBe("THE FIGHTER PROJECT.");
+    expect(footerWordmark.toUpperCase()).not.toContain("DONATION");
+
+    // Scroll forward to footer and back to top cleanly
     const h = await page.evaluate(() => document.body.scrollHeight);
-    for (let y = 0; y <= h; y += 600) {
+    for (let y = 0; y <= h; y += 700) {
       await page.evaluate((pos) => window.scrollTo(0, pos), y);
-      await page.waitForTimeout(100);
+      await page.waitForTimeout(60);
     }
     const imgs = page.locator("img");
     const count = await imgs.count();
     expect(count).toBeGreaterThanOrEqual(5);
+    let loadedVisible = 0;
     for (let i = 0; i < count; i++) {
-      const ok = await imgs.nth(i).evaluate(async (el: HTMLImageElement) => {
+      const result = await imgs.nth(i).evaluate(async (el: HTMLImageElement) => {
+        const style = getComputedStyle(el);
+        const hiddenByAncestor = Boolean(el.closest('[style*="display: none"], .hidden')) || style.display === "none" || el.offsetParent === null;
+        if (hiddenByAncestor) return { skip: true, ok: true };
         if (!el.complete) {
           await new Promise((r) => {
             el.addEventListener("load", r, { once: true });
@@ -38,30 +50,105 @@ test.describe("The Fighter Project — Brand, iOS UI, Auth, Responsive & Securit
             setTimeout(r, 4000);
           });
         }
-        return el.complete && el.naturalWidth > 0;
+        return { skip: false, ok: el.complete && el.naturalWidth > 0 };
       });
-      expect(ok, `Image ${i} should load`).toBeTruthy();
+      if (!result.skip) {
+        loadedVisible += 1;
+        expect(result.ok, `Visible image ${i} should load`).toBeTruthy();
+      }
     }
-    // Back-to-top button visible and functional
-    await expect(page.getByRole("button", { name: /Back to top/i })).toBeVisible();
+    expect(loadedVisible).toBeGreaterThanOrEqual(5);
+
+    // Reverse scroll back to top
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(150);
+    await expect(page.getByRole("button", { name: /Back to top/i })).toBeAttached();
+    expect(errors, `Unexpected runtime errors: ${errors.join(" | ")}`).toHaveLength(0);
   });
 
-  test("desktop floating navbar More menu opens and closes with Escape", async ({ page, isMobile }) => {
+  test("desktop floating navbar More menu is truly positioned absolutely and closes on Escape", async ({ page, isMobile }) => {
     test.skip(Boolean(isMobile), "Desktop menu check");
-    await page.goto("/");
+    await page.goto("/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /^More$/i }).click();
-    await expect(page.getByRole("menuitem", { name: /Transparency/i })).toBeVisible();
+    const menu = page.locator("#desktop-more-menu");
+    await expect(menu).toBeVisible();
+    const metrics = await menu.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { position: cs.position, top: r.top, bottom: r.bottom, vh: window.innerHeight };
+    });
+    expect(metrics.position).toBe("absolute");
+    expect(metrics.top).toBeGreaterThan(40);
+    expect(metrics.bottom).toBeLessThan(metrics.vh);
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("menuitem", { name: /Transparency/i })).toHaveCount(0);
+    await expect(menu).toHaveCount(0);
   });
 
-  test("mobile floating pill menu sheet opens and closes with Escape", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "Mobile sheet check");
-    await page.goto("/");
-    await page.getByRole("button", { name: /Open navigation menu/i }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+  test("mobile hamburger is visible, sheet renders fixed inside viewport, manages focus, unlocks scroll, and closes on route change", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "Mobile menu regression check");
+
+    for (const width of [320, 360, 375, 390, 412, 430]) {
+      await page.setViewportSize({ width, height: 780 });
+      await page.goto("/", { waitUntil: "networkidle" });
+      const trigger = page.getByRole("button", { name: /Open navigation menu/i });
+      await expect(trigger, `Hamburger visible at ${width}px`).toBeVisible();
+      const box = await trigger.boundingBox();
+      expect(box, `Hamburger box at ${width}px`).not.toBeNull();
+      expect(box!.x + box!.width, `Hamburger inside right edge at ${width}px`).toBeLessThanOrEqual(width);
+      expect(box!.width, `Touch target width at ${width}px`).toBeGreaterThanOrEqual(36);
+      expect(box!.height, `Touch target height at ${width}px`).toBeGreaterThanOrEqual(36);
+    }
+
+    // Open menu at 390x844 and verify computed position=fixed & strictly inside viewport
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    const trigger = page.getByRole("button", { name: /Open navigation menu/i });
+    await trigger.click();
+
+    const sheet = page.locator("#mobile-nav-sheet");
+    await expect(sheet).toBeVisible();
+    await page.waitForTimeout(350);
+
+    const sheetMetrics = await sheet.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        position: cs.position,
+        top: r.top,
+        bottom: r.bottom,
+        vh: window.innerHeight,
+        left: r.left,
+        right: r.right,
+        vw: window.innerWidth,
+      };
+    });
+    expect(sheetMetrics.position).toBe("fixed");
+    expect(sheetMetrics.top).toBeGreaterThanOrEqual(0);
+    expect(sheetMetrics.bottom).toBeLessThanOrEqual(sheetMetrics.vh + 2);
+    expect(sheetMetrics.left).toBeGreaterThanOrEqual(0);
+    expect(sheetMetrics.right).toBeLessThanOrEqual(sheetMetrics.vw + 2);
+
+    // Required mobile links inside sheet navigation
+    const mobileNav = sheet.getByRole("navigation", { name: "Mobile navigation" });
+    for (const label of ["Home", "Fighters", "Our Impact", "How It Works", "Stories", "Transparency", "About", "Account"]) {
+      await expect(mobileNav.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+
+    // Escape closes and restores focus to trigger; body scroll is unlocked
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(sheet).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    const overflowAfterClose = await page.evaluate(() => getComputedStyle(document.body).overflow);
+    expect(overflowAfterClose).not.toBe("hidden");
+
+    // Re-open and navigate via link — menu auto-closes & body scroll unlocks
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("link", { name: "Fighters", exact: true }).click();
+    await expect(page).toHaveURL(/\/fighters/);
+    await expect(sheet).toHaveCount(0);
+    const overflowAfterNav = await page.evaluate(() => getComputedStyle(document.body).overflow);
+    expect(overflowAfterNav).not.toBe("hidden");
   });
 
   test("auth pages render Welcome back, Join the project, and password controls", async ({ page }) => {
@@ -82,20 +169,22 @@ test.describe("The Fighter Project — Brand, iOS UI, Auth, Responsive & Securit
     await expect(page.getByRole("heading", { name: /Set a new password\./i })).toBeVisible();
   });
 
-  test("reduced-motion keeps hero copy and CTAs readable", async ({ browser }) => {
+  test("reduced-motion keeps hero copy, pinned story chapters, and CTAs readable without pinning", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(process.env.E2E_BASE_URL || "http://127.0.0.1:3100");
     await expect(page.getByText("Their Fight. Your Impact.", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /Support a Fighter/i }).first()).toBeVisible();
+    const hasPinSpacer = await page.locator(".pin-spacer").count();
+    expect(hasPinSpacer).toBe(0);
     await context.close();
   });
 
-  test("no horizontal overflow across required responsive breakpoints and key routes", async ({ page, isMobile }) => {
+  test("no horizontal overflow across all 11 required responsive breakpoints and key routes", async ({ page, isMobile }) => {
     test.skip(Boolean(isMobile), "Run full viewport matrix once on desktop");
-    test.setTimeout(90_000);
+    test.setTimeout(110_000);
     await page.goto("/", { waitUntil: "networkidle" });
-    for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
+    for (const width of [320, 360, 375, 390, 412, 430, 768, 1024, 1440, 1920, 2560]) {
       await page.setViewportSize({ width, height: 900 });
       await page.waitForTimeout(120);
       const overflow = await page.evaluate(

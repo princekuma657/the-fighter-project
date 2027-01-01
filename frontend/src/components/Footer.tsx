@@ -1,23 +1,65 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUp } from "lucide-react";
+import { useSmoothScroll } from "@/components/SmoothScrollProvider";
 import { isRealPublicEmail } from "@/lib/format";
+import { gsap, SplitText, prefersReducedMotion, registerGsapPlugins, useGSAP } from "@/lib/motion";
 import type { PublicConfig } from "@/lib/types";
 
 /**
- * Three-level signature footer on continuous #050505 canvas:
- *   Level 1: Atmospheric Liquid Glass campaign CTA card
+ * Three-level signature footer on continuous #080808 canvas:
+ *   Level 1: Atmospheric Liquid Glass campaign CTA ("Be in their corner.")
  *   Level 2: Clean spacious Inter navigation groups
- *   Level 3: Oversized responsive wordmark + tagline + circular glass back-to-top
+ *   Level 3: Scroll-revealed signature wordmark "THE FIGHTER PROJECT." + tagline + glass back-to-top
  */
 export function Footer({ config }: { config: PublicConfig }) {
   const realEmail = isRealPublicEmail(config.support_email);
+  const { scrollTo } = useSmoothScroll();
+  const footerRef = useRef<HTMLElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      registerGsapPlugins();
+      const wordmark = wordmarkRef.current;
+      if (!wordmark || prefersReducedMotion()) return;
+
+      const split = SplitText.create(wordmark, {
+        type: "words",
+        wordsClass: "inline-block",
+      });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: wordmark,
+          start: "top 98%",
+          end: "bottom 78%",
+          scrub: 0.55,
+        },
+      });
+
+      tl.from(wordmark, { scale: 0.94, opacity: 0.35, ease: "none" }, 0).from(
+        split.words,
+        {
+          yPercent: 45,
+          xPercent: (i: number) => (i - 1) * 14,
+          opacity: 0.2,
+          stagger: 0.08,
+          ease: "power2.out",
+        },
+        0,
+      );
+
+      return () => split.revert();
+    },
+    { scope: footerRef },
+  );
 
   return (
-    <footer className="relative overflow-hidden bg-[#050505] pt-16 text-[#F5F5F7] sm:pt-24">
-      {/* Soft faint atmospheric light behind glass CTA */}
+    <footer ref={footerRef} className="relative overflow-hidden bg-[#080808] pt-16 text-[#F5F5F7] sm:pt-24">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden opacity-20" aria-hidden="true">
         <Image
           src="/images/hero-ring.jpg"
@@ -43,7 +85,7 @@ export function Footer({ config }: { config: PublicConfig }) {
           <div className="mt-6 lg:mt-0 lg:shrink-0">
             <Link
               href="/fighters"
-              className="group inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#F5F5F7] px-8 text-sm font-semibold text-[#050505] transition-all hover:bg-white active:scale-[0.97] sm:w-auto"
+              className="group inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#F5F5F7] px-8 text-sm font-semibold text-[#080808] transition-all hover:bg-white active:scale-[0.97] sm:w-auto"
             >
               Support a Fighter
               <ArrowRight
@@ -54,10 +96,10 @@ export function Footer({ config }: { config: PublicConfig }) {
           </div>
         </div>
 
-        {/* LEVEL 2 — Clean Spacious Navigation (Inter) */}
+        {/* LEVEL 2 — Clean Spacious Navigation */}
         <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-white/[0.08] pt-14 sm:grid-cols-3">
           <div>
-            <h3 className="text-xs font-medium text-[#98989D]">Explore</h3>
+            <h3 className="text-xs font-medium text-[#8E8E93]">Explore</h3>
             <ul className="mt-5 space-y-3 text-sm text-[#C7C7CC]">
               <li><Link href="/fighters" className="editorial-link hover:text-[#F5F5F7]">Fighters</Link></li>
               <li><Link href="/impact" className="editorial-link hover:text-[#F5F5F7]">Our Impact</Link></li>
@@ -68,7 +110,7 @@ export function Footer({ config }: { config: PublicConfig }) {
           </div>
 
           <div>
-            <h3 className="text-xs font-medium text-[#98989D]">Support</h3>
+            <h3 className="text-xs font-medium text-[#8E8E93]">Support</h3>
             <ul className="mt-5 space-y-3 text-sm text-[#C7C7CC]">
               <li><Link href="/donate" className="editorial-link hover:text-[#F5F5F7]">Support</Link></li>
               <li><Link href="/track" className="editorial-link hover:text-[#F5F5F7]">Track Support</Link></li>
@@ -79,14 +121,14 @@ export function Footer({ config }: { config: PublicConfig }) {
                     {config.support_email}
                   </a>
                 ) : (
-                  <span className="text-[#98989D]">Contact address coming soon</span>
+                  <span className="text-[#8E8E93]">Contact address coming soon</span>
                 )}
               </li>
             </ul>
           </div>
 
           <div className="col-span-2 sm:col-span-1">
-            <h3 className="text-xs font-medium text-[#98989D]">Trust &amp; Safety</h3>
+            <h3 className="text-xs font-medium text-[#8E8E93]">Trust &amp; Safety</h3>
             <ul className="mt-5 grid grid-cols-2 gap-3 text-sm text-[#C7C7CC] sm:grid-cols-1">
               <li><Link href="/transparency" className="editorial-link hover:text-[#F5F5F7]">Transparency</Link></li>
               <li><Link href="/policies/donation-policy" className="editorial-link hover:text-[#F5F5F7]">Donation Policy</Link></li>
@@ -101,12 +143,17 @@ export function Footer({ config }: { config: PublicConfig }) {
 
         {/* LEVEL 3 — Signature Wordmark + Tagline + Glass Back-to-Top */}
         <div className="mt-16 overflow-hidden border-t border-white/[0.08] pt-10">
-          <div className="font-poster w-full select-none text-center text-[clamp(2rem,9.1vw,8.4rem)] uppercase leading-[0.9] tracking-[-0.025em] text-[#F5F5F7]">
-            THE FIGHTER PROJECT.
+          <div className="overflow-hidden">
+            <div
+              ref={wordmarkRef}
+              className="font-poster w-full select-none text-center text-[clamp(2rem,9.1vw,8.4rem)] uppercase leading-[0.9] tracking-[-0.025em] text-[#F5F5F7]"
+            >
+              THE FIGHTER PROJECT.
+            </div>
           </div>
 
           <div className="mt-8 flex flex-col items-start justify-between gap-6 pb-10 sm:flex-row sm:items-center">
-            <div className="space-y-1.5 text-xs leading-relaxed text-[#98989D]">
+            <div className="space-y-1.5 text-xs leading-relaxed text-[#8E8E93]">
               <p className="text-sm font-medium text-[#C7C7CC]">
                 Built for fighters. Powered by people.
               </p>
@@ -127,8 +174,8 @@ export function Footer({ config }: { config: PublicConfig }) {
             <button
               type="button"
               aria-label="Back to top"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              className="liquid-glass-overlay inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[#F5F5F7] transition-all hover:bg-[#F5F5F7] hover:text-[#050505] active:scale-[0.94]"
+              onClick={() => scrollTo(0)}
+              className="liquid-glass-overlay inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[#F5F5F7] transition-all hover:bg-[#F5F5F7] hover:text-[#080808] active:scale-[0.94]"
             >
               <ArrowUp className="h-5 w-5" aria-hidden="true" />
             </button>

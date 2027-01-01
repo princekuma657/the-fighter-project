@@ -91,11 +91,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#050505] p-3 pt-20 text-[#F5F5F7] sm:p-5 sm:pt-24 lg:grid-cols-2 lg:gap-8 lg:p-6 lg:pt-24">
+    <div className="grid min-h-screen bg-[#080808] p-3 pt-20 text-[#F5F5F7] sm:p-5 sm:pt-24 lg:grid-cols-2 lg:gap-8 lg:p-6 lg:pt-24">
       {/* Left Rounded Cinematic Editorial Panel */}
-      <div className="relative flex h-56 items-end overflow-hidden rounded-[28px] bg-[#111113] p-6 sm:h-64 sm:p-10 lg:h-[calc(100svh-7.5rem)] lg:min-h-[600px] lg:rounded-[32px]">
+      <div className="relative flex h-56 items-end overflow-hidden rounded-[28px] bg-[#101012] p-6 sm:h-64 sm:p-10 lg:h-[calc(100svh-7.5rem)] lg:min-h-[600px] lg:rounded-[32px]">
         <div
-          className="pointer-events-none absolute inset-0 bg-[#FF0808]"
+          className="hero-ambient-spotlight pointer-events-none absolute inset-0"
           aria-hidden="true"
         />
         <span

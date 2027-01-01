@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { gsap, prefersReducedMotion, registerGsapPlugins, useGSAP } from "@/lib/motion";
 
 interface RevealProps {
   children: React.ReactNode;
@@ -8,40 +9,38 @@ interface RevealProps {
   delayMs?: number;
 }
 
+/**
+ * GSAP ScrollTrigger section reveal.
+ * Content remains 100% visible by default in SSR HTML if JS fails or reduced motion is enabled.
+ */
 export function Reveal({ children, className = "", delayMs = 0 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const id = window.requestAnimationFrame(() => setVisible(true));
-      return () => window.cancelAnimationFrame(id);
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.08 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  useGSAP(
+    () => {
+      registerGsapPlugins();
+      const el = ref.current;
+      if (!el || prefersReducedMotion()) return;
+
+      gsap.from(el, {
+        y: 20,
+        opacity: 0,
+        duration: 0.58,
+        delay: delayMs / 1000,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 94%",
+          once: true,
+        },
+      });
+    },
+    { scope: ref },
+  );
 
   return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-[opacity,transform,clip-path] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        visible
-          ? "translate-y-0 opacity-100 [clip-path:inset(0_0_0_0)]"
-          : "translate-y-5 opacity-0 [clip-path:inset(6%_0_0_0)]"
-      } ${className}`}
-    >
+    <div ref={ref} className={className}>
       {children}
     </div>
   );
