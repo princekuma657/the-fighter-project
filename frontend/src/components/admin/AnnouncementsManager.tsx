@@ -77,7 +77,11 @@ export function AnnouncementsManager() {
         return false;
       }
       if (!res.ok) {
-        setError(data?.message || `Failed saving announcements (${res.status}).`);
+        if (res.status === 404 || (res.status === 400 && /unknown setting/i.test(String(data?.message || "")))) {
+          setError("Render backend needs one manual deploy to enable announcements (Render dashboard → Manual Deploy → Deploy latest commit).");
+        } else {
+          setError(data?.message || `Failed saving announcements (${res.status}).`);
+        }
         return false;
       }
       setItems(nextList);

@@ -2011,14 +2011,19 @@ pub async fn update_setting_admin(
     Path(key): Path<String>,
     Json(req): Json<UpdateSettingRequest>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let p = require_admin(&state, &headers, Permission::SettingsManage).await?;
-    p.require_reauth(state.config.reauth_window_minutes)?;
     if !matches!(
         key.as_str(),
         "brand" | "compliance" | "advertising" | "donation_policy" | "announcements"
     ) {
         return Err(DomainError::Validation("Unknown setting key.".to_string()).into());
     }
+    let required_perm = if key == "announcements" {
+        Permission::ContentManage
+    } else {
+        Permission::SettingsManage
+    };
+    let p = require_admin(&state, &headers, required_perm).await?;
+    p.require_reauth(state.config.reauth_window_minutes)?;
 
     let (value_to_store, default_description) = if key == "announcements" {
         (

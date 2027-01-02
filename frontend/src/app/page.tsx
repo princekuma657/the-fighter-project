@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileCheck2 } from "lucide-react";
-import { CommissionExplainer } from "@/components/CommissionExplainer";
 import { type ShowcaseItem } from "@/components/EquipmentShowcase";
 import { EquipmentStoryScene } from "@/components/EquipmentStoryScene";
 import { FighterGalleryScene } from "@/components/FighterGalleryScene";
@@ -116,8 +115,6 @@ export default async function HomePage() {
       {/* Open Accounts & Proof — Clean Editorial Flow */}
       <section className="relative overflow-hidden border-t border-white/[0.08] bg-[#080808] py-20 sm:py-24">
         <div className="relative z-10 mx-auto max-w-[1280px] space-y-20 px-5 sm:px-8">
-          <CommissionExplainer />
-
           {stories.length > 0 && (
             <div>
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
