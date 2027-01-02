@@ -476,7 +476,7 @@ export function FighterOnboardingForm({
                 value={pub.display_name}
                 onChange={(e) => updateDisplayName(e.target.value)}
                 placeholder="Public athlete name"
-                className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
               />
             </div>
 
@@ -512,7 +512,7 @@ export function FighterOnboardingForm({
                 value={pub.public_city}
                 onChange={(e) => setPub((prev) => ({ ...prev, public_city: e.target.value }))}
                 placeholder="e.g. Hisar"
-                className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
               />
             </div>
 
@@ -566,7 +566,7 @@ export function FighterOnboardingForm({
                   value={pub.weight_class}
                   onChange={(e) => setPub((prev) => ({ ...prev, weight_class: e.target.value }))}
                   placeholder="e.g. 57 kg"
-                  className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                  className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
                 />
               </div>
               <div>
@@ -579,7 +579,7 @@ export function FighterOnboardingForm({
                   value={pub.stance}
                   onChange={(e) => setPub((prev) => ({ ...prev, stance: e.target.value }))}
                   placeholder="Orthodox / Southpaw"
-                  className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                  className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
                 />
               </div>
             </div>
@@ -657,7 +657,7 @@ export function FighterOnboardingForm({
                   autoComplete="off"
                   value={priv.private_full_legal_name}
                   onChange={(e) => setPriv((p) => ({ ...p, private_full_legal_name: e.target.value }))}
-                  className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                  className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
                 />
               </div>
               <div>
@@ -670,7 +670,7 @@ export function FighterOnboardingForm({
                   autoComplete="off"
                   value={priv.private_phone}
                   onChange={(e) => setPriv((p) => ({ ...p, private_phone: e.target.value }))}
-                  className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                  className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
                 />
               </div>
               <div>
@@ -684,7 +684,7 @@ export function FighterOnboardingForm({
                   max={new Date().getFullYear()}
                   value={priv.private_birth_year}
                   onChange={(e) => setPriv((p) => ({ ...p, private_birth_year: e.target.value }))}
-                  className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                  className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
                 />
               </div>
               <div>
@@ -697,7 +697,7 @@ export function FighterOnboardingForm({
                   autoComplete="off"
                   value={priv.private_coach_contact}
                   onChange={(e) => setPriv((p) => ({ ...p, private_coach_contact: e.target.value }))}
-                  className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                  className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -710,7 +710,7 @@ export function FighterOnboardingForm({
                   autoComplete="off"
                   value={priv.private_address}
                   onChange={(e) => setPriv((p) => ({ ...p, private_address: e.target.value }))}
-                  className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+                  className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
                 />
               </div>
             </div>

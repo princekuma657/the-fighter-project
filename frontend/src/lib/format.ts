@@ -33,6 +33,7 @@ export const ALLOWED_AD_PAGES = new Set([
 ]);
 
 export const PROHIBITED_AD_PREFIXES = [
+  "/support",
   "/donate",
   "/checkout",
   "/payment",

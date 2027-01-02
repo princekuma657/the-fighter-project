@@ -194,7 +194,7 @@ export function AnnouncementsManager() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Haryana gloves dispatch update"
-              className="ios-bubble-input mt-1.5 h-10 w-full rounded-xl px-3 text-xs"
+              className="ios-bubble-input mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm sm:h-10 sm:text-xs"
             />
           </div>
 

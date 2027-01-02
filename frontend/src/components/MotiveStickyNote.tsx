@@ -8,6 +8,7 @@ import { formatDateIn } from "@/lib/format";
 import type { AnnouncementItem } from "@/lib/types";
 
 const HIDDEN_PREFIXES = [
+  "/support",
   "/donate",
   "/login",
   "/register",

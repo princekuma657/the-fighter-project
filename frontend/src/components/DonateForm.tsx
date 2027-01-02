@@ -273,7 +273,7 @@ export function DonateForm({
         <label className="flex items-start gap-2.5">
           <input type="checkbox" required checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-0.5 accent-[#FF453A]" />
           <span>
-            I accept the <Link href="/policies/donation-policy" className="font-medium text-[#F5F5F7] underline">Support Policy</Link> and confirm I am supporting from India in INR.
+            I accept the <Link href="/policies/support-policy" className="font-medium text-[#F5F5F7] underline">Support Policy</Link> and confirm I am supporting from India in INR.
           </span>
         </label>
         <label className="flex items-start gap-2.5">

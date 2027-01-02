@@ -95,10 +95,10 @@ export default async function FighterProfilePage({
                         </div>
                         {c.accepts_donations && c.remaining_paise > 0 && (
                           <div className="mt-5 flex flex-wrap gap-2.5">
-                            <Link href={`/donate?campaign=${encodeURIComponent(c.id)}`} className="inline-flex h-10 items-center rounded-full border border-white/[0.16] bg-white/[0.06] px-5 text-xs font-semibold text-[#F5F5F7] hover:bg-white/[0.12]">
+                            <Link href={`/support?campaign=${encodeURIComponent(c.id)}`} className="inline-flex h-10 items-center rounded-full border border-white/[0.16] bg-white/[0.06] px-5 text-xs font-semibold text-[#F5F5F7] hover:bg-white/[0.12]">
                               Partial sponsorship
                             </Link>
-                            <Link href={`/donate?campaign=${encodeURIComponent(c.id)}&amount=${c.remaining_paise}`} className="inline-flex h-10 items-center rounded-full bg-[#F5F5F7] px-5 text-xs font-semibold text-[#080808] hover:bg-white">
+                            <Link href={`/support?campaign=${encodeURIComponent(c.id)}&amount=${c.remaining_paise}`} className="inline-flex h-10 items-center rounded-full bg-[#F5F5F7] px-5 text-xs font-semibold text-[#080808] hover:bg-white">
                               Cover remaining ({formatInr(c.remaining_paise)})
                             </Link>
                           </div>
@@ -151,7 +151,7 @@ export default async function FighterProfilePage({
                   {formatInr(primaryActive.remaining_paise)}
                 </div>
                 <p className="text-xs text-[#8E8E93]">remaining to complete this gear order</p>
-                <Link href={`/donate?campaign=${encodeURIComponent(primaryActive.id)}`} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#080808] hover:bg-white">
+                <Link href={`/support?campaign=${encodeURIComponent(primaryActive.id)}`} className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#080808] hover:bg-white">
                   Support {fighter.display_name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -180,7 +180,7 @@ export default async function FighterProfilePage({
 
       {primaryActive && (
         <div className="fixed inset-x-3 bottom-3 z-40 safe-bottom lg:hidden">
-          <Link href={`/donate?campaign=${encodeURIComponent(primaryActive.id)}`} className="flex h-12 w-full items-center justify-center rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#080808] shadow-2xl">
+          <Link href={`/support?campaign=${encodeURIComponent(primaryActive.id)}`} className="flex h-12 w-full items-center justify-center rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#080808] shadow-2xl">
             Sponsor {fighter.display_name} · {formatInr(primaryActive.remaining_paise)} left
           </Link>
         </div>

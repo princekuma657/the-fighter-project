@@ -88,6 +88,7 @@ export default function LoginPage() {
         setStep("mfa_verify");
         return;
       }
+      // Admin goes straight to stealth console; supporters go to their dashboard.
       router.push(data.user?.is_staff ? "/admin" : "/donor");
       router.refresh();
     } catch {

@@ -36,7 +36,7 @@ const MORE_LINKS = [
   { href: "/stories", label: "Fighter Stories", desc: "Documentary dispatches" },
   { href: "/track", label: "Track Support", desc: "Private receipt & delivery status" },
   { href: "/policies/safeguarding-policy", label: "Safeguarding", desc: "Athlete consent & protection" },
-  { href: "/policies/donation-policy", label: "Support Policy", desc: "Zero-commission terms" },
+  { href: "/policies/support-policy", label: "Support Policy", desc: "Zero-commission terms" },
 ];
 
 /**
@@ -209,7 +209,7 @@ export function Navbar({ brandName }: NavbarProps) {
             <User className="h-[17px] w-[17px]" aria-hidden="true" />
           </Link>
           <Link
-            href="/donate"
+            href="/support"
             className={`inline-flex items-center rounded-full bg-[#F5F5F7] px-5 text-[13px] font-semibold text-[#080808] transition-all hover:bg-white active:scale-[0.97] ${
               scrolled ? "h-8" : "h-9"
             }`}
@@ -221,7 +221,7 @@ export function Navbar({ brandName }: NavbarProps) {
         {/* Mobile Compact Controls — Support pill + 40px accessible hamburger button */}
         <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
           <Link
-            href="/donate"
+            href="/support"
             className="inline-flex h-9 items-center rounded-full bg-[#F5F5F7] px-3.5 text-[12px] font-semibold text-[#080808] transition-transform active:scale-[0.96]"
           >
             Support
@@ -338,7 +338,7 @@ export function Navbar({ brandName }: NavbarProps) {
                     Account
                   </Link>
                   <Link
-                    href="/donate"
+                    href="/support"
                     onClick={() => setMobileOpen(false)}
                     className="flex h-12 items-center justify-center rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#080808]"
                   >

@@ -12,7 +12,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/fighters", "/impact", "/how-it-works", "/transparency", "/about", "/stories", "/announcements", "/policies"],
-        disallow: ["/admin", "/donor", "/track", "/donate", "/login", "/register", "/forgot-password", "/reset-password", "/api/"],
+        // Do NOT list private admin path inside public robots.txt; X-Robots-Tag noindex header protects it.
+        disallow: ["/donor", "/track", "/support", "/donate", "/login", "/register", "/forgot-password", "/reset-password", "/api/"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

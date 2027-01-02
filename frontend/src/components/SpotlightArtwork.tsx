@@ -99,14 +99,12 @@ export function SpotlightArtwork() {
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-medium text-[#FF453A]">Interactive spotlight</p>
-            <h2 className="mt-2 text-3xl font-medium tracking-tight text-[#F5F5F7] sm:text-5xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-[#F5F5F7] sm:text-5xl">
               Every stitch matters.
             </h2>
           </div>
           <p className="max-w-sm text-xs leading-relaxed text-[#AEAEB2] sm:text-right">
-            Move your cursor across the canvas to reveal full detail — the exact kind of ring-ready
-            craftsmanship every fighter deserves.
+            Hover across the frame to bring out the full leather detail.
           </p>
         </div>
 
@@ -135,6 +133,7 @@ export function SpotlightArtwork() {
               src="/images/spotlight-gloves.webp"
               alt="Deep crimson leather lace-up boxing gloves and coiled hand wraps resting on dark weathered canvas under warm studio beam light"
               fill
+              loading="eager"
               sizes="(max-width: 1280px) 100vw, 1240px"
               className="object-cover object-center grayscale brightness-[0.44] contrast-[1.16]"
             />
@@ -156,6 +155,7 @@ export function SpotlightArtwork() {
               src="/images/spotlight-gloves.webp"
               alt=""
               fill
+              loading="eager"
               sizes="(max-width: 1280px) 100vw, 1240px"
               className="object-cover object-center brightness-[1.16] contrast-[1.12] saturate-[1.35]"
             />
@@ -181,9 +181,6 @@ export function SpotlightArtwork() {
 
           <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-end sm:p-10">
             <div className="max-w-lg">
-              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#FF857D]">
-                Equipment-first support
-              </p>
               <p className="mt-1.5 text-lg font-medium text-[#F5F5F7] sm:text-2xl">
                 Direct gear. Zero cash transfers. Zero commission.
               </p>

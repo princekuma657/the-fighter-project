@@ -209,7 +209,7 @@ test.describe("The Fighter Project — Signature Motion, Mobile Menu, Auth, Resp
       );
       expect(overflow, `Horizontal overflow on / at ${width}px`).toBeFalsy();
     }
-    for (const route of ["/fighters", "/announcements", "/donate", "/login", "/register"]) {
+    for (const route of ["/fighters", "/announcements", "/support", "/login", "/register"]) {
       await page.setViewportSize({ width: 320, height: 740 });
       await page.goto(route, { waitUntil: "networkidle" });
       const overflow = await page.evaluate(
@@ -230,7 +230,7 @@ test.describe("The Fighter Project — Signature Motion, Mobile Menu, Auth, Resp
     await expect(page.locator('aside[aria-label*="note"] a[href="/announcements"]')).toBeVisible();
     await page.keyboard.press("Escape");
 
-    for (const authRoute of ["/login", "/register", "/donate", "/admin"]) {
+    for (const authRoute of ["/login", "/register", "/support"]) {
       await page.goto(authRoute, { waitUntil: "networkidle" });
       await expect(page.locator('aside[aria-label*="note"]')).toHaveCount(0);
     }
@@ -249,13 +249,15 @@ test.describe("The Fighter Project — Signature Motion, Mobile Menu, Auth, Resp
     await expect(page.locator(":focus")).toContainText(/Skip to main content/i);
   });
 
-  test("unauthorized admin view enforces MFA gate cleanly", async ({ page }) => {
-    await page.goto("/admin");
-    await expect(page.getByRole("heading", { name: /Authorized Staff Only/i })).toBeVisible();
+  test("unauthorized admin URL returns generic 404 without revealing admin console", async ({ page }) => {
+    const res = await page.goto("/admin");
+    expect(res?.status()).toBe(404);
+    const text = await page.locator("body").innerText();
+    expect(text).not.toMatch(/Authorized Staff Only|MFA Verification Required|Operations Console/i);
   });
 
   test("checkout shows sandbox disclosure and disables submit without consent", async ({ page }) => {
-    await page.goto("/donate");
+    await page.goto("/support");
     await expect(page.getByText(/Payment mode: SANDBOX/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /Continue to checkout/i })).toBeDisabled();
   });

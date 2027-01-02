@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { formatDateIn } from "@/lib/format";
 import { getContentPage } from "@/server/api";
 
@@ -6,6 +6,9 @@ export const dynamic = "force-dynamic";
 
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug === "donation-policy") {
+    redirect("/policies/support-policy");
+  }
   const page = await getContentPage(slug);
   if (!page) notFound();
 

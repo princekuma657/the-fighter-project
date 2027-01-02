@@ -85,7 +85,7 @@ export function FighterCard({ fighter }: { fighter: FighterCardItem; tone?: "dar
         <Link
           href={
             fighter.primary_campaign_id
-              ? `/donate?campaign=${encodeURIComponent(fighter.primary_campaign_id)}`
+              ? `/support?campaign=${encodeURIComponent(fighter.primary_campaign_id)}`
               : `/fighters/${fighter.slug}`
           }
           className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#050505] transition-all hover:bg-white active:scale-[0.98]"

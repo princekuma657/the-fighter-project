@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
       { source: "/donor/:path*", headers: privateNoReferrerHeaders },
       { source: "/track", headers: privateNoReferrerHeaders },
       { source: "/track/:path*", headers: privateNoReferrerHeaders },
+      { source: "/support", headers: privateNoReferrerHeaders },
+      { source: "/support/:path*", headers: privateNoReferrerHeaders },
       { source: "/donate", headers: privateNoReferrerHeaders },
       { source: "/donate/:path*", headers: privateNoReferrerHeaders },
       { source: "/login", headers: privateNoReferrerHeaders },

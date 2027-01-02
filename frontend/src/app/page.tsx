@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileCheck2 } from "lucide-react";
 import { CommissionExplainer } from "@/components/CommissionExplainer";
@@ -114,33 +113,17 @@ export default async function HomePage() {
       {/* SCENE E — Impact (orbital translucent glass bubbles + Anime.js counters) */}
       <ImpactBubblesScene stats={stats} />
 
-      {/* Open Accounts & Proof — Continuous Canvas leading into Scene F Footer */}
-      <section className="relative overflow-hidden bg-[#080808] py-20 sm:py-24">
-        <div
-          className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.12]"
-          aria-hidden="true"
-        >
-          <Image
-            src="/images/equip-headguard.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            className="atmospheric-photo-mask object-cover object-center grayscale"
-          />
-        </div>
-
+      {/* Open Accounts & Proof — Clean Editorial Flow */}
+      <section className="relative overflow-hidden border-t border-white/[0.08] bg-[#080808] py-20 sm:py-24">
         <div className="relative z-10 mx-auto max-w-[1280px] space-y-20 px-5 sm:px-8">
           <CommissionExplainer />
 
           {stories.length > 0 && (
             <div>
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div>
-                  <p className="text-xs font-medium text-[#FF453A]">Editorial archive</p>
-                  <h2 className="mt-2 text-3xl font-medium tracking-tight text-[#F5F5F7] sm:text-5xl">
-                    Fighter stories.
-                  </h2>
-                </div>
+                <h2 className="text-3xl font-semibold tracking-tight text-[#F5F5F7] sm:text-5xl">
+                  Fighter stories.
+                </h2>
                 <Link href="/stories" className="editorial-link text-sm font-medium text-[#F5F5F7]">
                   Visit stories archive <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -150,7 +133,7 @@ export default async function HomePage() {
                   <Link
                     key={s.id}
                     href={`/stories/${s.slug}`}
-                    className="liquid-glass liquid-glass-interactive block rounded-[28px] p-6"
+                    className="block rounded-[24px] border border-white/[0.08] bg-white/[0.025] p-6 transition-colors hover:bg-white/[0.05]"
                   >
                     <h3 className="text-base font-semibold text-[#F5F5F7]">{s.title}</h3>
                     <p className="mt-2 text-sm text-[#C7C7CC]">{s.excerpt}</p>
@@ -161,14 +144,13 @@ export default async function HomePage() {
           )}
 
           <div>
-            <p className="text-xs font-medium text-[#FF453A]">Verified deliveries</p>
-            <h2 className="mt-2 text-3xl font-medium tracking-tight text-[#F5F5F7] sm:text-5xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-[#F5F5F7] sm:text-5xl">
               Proof of impact.
             </h2>
             {proofs.length > 0 ? (
               <div className="mt-8 grid gap-5 md:grid-cols-3">
                 {proofs.slice(0, 6).map((p) => (
-                  <div key={p.id} className="liquid-glass rounded-[28px] p-6">
+                  <div key={p.id} className="rounded-[24px] border border-white/[0.08] bg-white/[0.025] p-6">
                     <div className="flex items-center gap-2 text-xs font-medium text-[#FF857D]">
                       <CheckCircle2 className="h-4 w-4 text-[#FF453A]" aria-hidden="true" />
                       Delivered · {formatDateIn(p.confirmed_at)}
@@ -182,12 +164,12 @@ export default async function HomePage() {
                 ))}
               </div>
             ) : (
-              <div className="liquid-glass mt-8 flex flex-col items-start justify-between gap-4 rounded-[28px] p-6 sm:flex-row sm:items-center sm:p-8">
+              <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[24px] border border-white/[0.08] bg-white/[0.025] p-6 sm:flex-row sm:items-center sm:p-8">
                 <div className="flex items-start gap-4">
                   <FileCheck2 className="mt-0.5 h-6 w-6 shrink-0 text-[#FF453A]" aria-hidden="true" />
                   <p className="max-w-xl text-sm leading-relaxed text-[#C7C7CC]">
                     Confirmed delivery notes and redacted purchase receipts appear here once
-                    equipment orders are fulfilled. Private addresses and donor details are never
+                    equipment orders are fulfilled. Private addresses and supporter details are never
                     shared publicly.
                   </p>
                 </div>
@@ -200,18 +182,15 @@ export default async function HomePage() {
 
           <div>
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-medium text-[#FF453A]">Open accounts</p>
-                <h2 className="mt-2 text-3xl font-medium tracking-tight text-[#F5F5F7] sm:text-5xl">
-                  Financial transparency.
-                </h2>
-              </div>
+              <h2 className="text-3xl font-semibold tracking-tight text-[#F5F5F7] sm:text-5xl">
+                Financial transparency.
+              </h2>
               <Link href="/transparency" className="editorial-link text-sm font-medium text-[#F5F5F7]">
                 Full breakdown <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="liquid-glass mt-8 overflow-x-auto rounded-[28px] px-5 py-2 sm:px-8">
+            <div className="mt-8 overflow-x-auto rounded-[24px] border border-white/[0.08] bg-white/[0.025] px-5 py-2 sm:px-8">
               <table className="w-full text-left text-sm">
                 <tbody className="divide-y divide-white/[0.08]">
                   {[
