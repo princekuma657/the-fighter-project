@@ -6,7 +6,7 @@ import { MotiveStickyNote } from "@/components/MotiveStickyNote";
 import { Navbar } from "@/components/Navbar";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
-import type { PublicConfig } from "@/lib/types";
+import type { AnnouncementItem, PublicConfig } from "@/lib/types";
 
 /**
  * Route-aware chrome wrapper.
@@ -16,9 +16,11 @@ import type { PublicConfig } from "@/lib/types";
  */
 export function AppChrome({
   config,
+  announcements,
   children,
 }: {
   config: PublicConfig;
+  announcements: AnnouncementItem[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -40,7 +42,10 @@ export function AppChrome({
         {children}
       </main>
       <Footer config={config} />
-      <MotiveStickyNote />
+      <MotiveStickyNote
+        latestAnnouncement={announcements[0] ?? null}
+        announcementCount={announcements.length}
+      />
     </SmoothScrollProvider>
   );
 }

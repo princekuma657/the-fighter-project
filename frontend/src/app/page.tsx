@@ -8,6 +8,7 @@ import { FighterGalleryScene } from "@/components/FighterGalleryScene";
 import { HeroSection } from "@/components/HeroSection";
 import { ImpactBubblesScene } from "@/components/ImpactBubblesScene";
 import { InsideRingScene } from "@/components/InsideRingScene";
+import { SpotlightArtwork } from "@/components/SpotlightArtwork";
 import { formatDateIn, formatInr } from "@/lib/format";
 import {
   getEquipmentCategories,
@@ -106,6 +107,9 @@ export default async function HomePage() {
 
       {/* SCENE D — Equipment Storytelling (masked dimensional product theatre) */}
       <EquipmentStoryScene items={showcaseItems} />
+
+      {/* Interactive Cursor-Reveal Studio Spotlight */}
+      <SpotlightArtwork />
 
       {/* SCENE E — Impact (orbital translucent glass bubbles + Anime.js counters) */}
       <ImpactBubblesScene stats={stats} />
@@ -217,7 +221,7 @@ export default async function HomePage() {
                     { label: "Payment processing fees", val: transparency?.payment_processing_charges_paise },
                     { label: "Advertising income (operating support)", val: transparency?.advertising_income_received_paise },
                     { label: "Operating expenses", val: transparency?.operating_expenses_paise },
-                    { label: "Refunds returned to donors", val: transparency?.refunds_paise },
+                    { label: "Refunds returned to supporters", val: transparency?.refunds_paise },
                     { label: "Restricted funds remaining", val: transparency?.remaining_restricted_funds_paise },
                   ].map((r) => (
                     <tr key={r.label}>

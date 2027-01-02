@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, Search, ShieldCheck, X } from "lucide-react";
+import { AnnouncementsManager } from "@/components/admin/AnnouncementsManager";
+import { FighterOnboardingForm } from "@/components/admin/FighterOnboardingForm";
 import { formatDateIn, formatInr } from "@/lib/format";
 
 type AdminSection =
   | "overview"
   | "fighters"
   | "campaigns"
+  | "announcements"
   | "donations"
   | "ledger"
   | "refunds"
@@ -23,7 +26,8 @@ const SIDEBAR_ITEMS: Array<{ key: AdminSection; label: string }> = [
   { key: "overview", label: "Overview" },
   { key: "fighters", label: "Fighters" },
   { key: "campaigns", label: "Campaigns" },
-  { key: "donations", label: "Donations" },
+  { key: "announcements", label: "Announcements" },
+  { key: "donations", label: "Support Records" },
   { key: "ledger", label: "Financial Ledger" },
   { key: "refunds", label: "Refunds" },
   { key: "reconciliation", label: "Reconciliation" },
@@ -46,6 +50,7 @@ export default function AdminConsolePage() {
   const [roles, setRoles] = useState<string[]>([]);
   const [payload, setPayload] = useState<Record<string, unknown> | Array<Record<string, unknown>> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,9 +82,9 @@ export default function AdminConsolePage() {
   }, []);
 
   useEffect(() => {
-    if (authState !== "ready") return;
+    if (authState !== "ready" || section === "announcements") return;
     let cancelled = false;
-    const endpointMap: Record<AdminSection, string> = {
+    const endpointMap: Record<Exclude<AdminSection, "announcements">, string> = {
       overview: "/api/bff/admin/overview",
       fighters: "/api/bff/admin/fighters",
       campaigns: "/api/bff/admin/campaigns",
@@ -116,30 +121,37 @@ export default function AdminConsolePage() {
     return () => {
       cancelled = true;
     };
-  }, [authState, section]);
+  }, [authState, section, refreshTick]);
 
   if (authState === "loading") {
-    return <div className="p-10 text-sm text-[#777777]">Verifying staff authorization...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#050505] p-10 text-sm text-[#AEAEB2]">
+        <span className="inline-flex items-center gap-2.5">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#FF453A]" aria-hidden="true" />
+          Verifying staff authorization...
+        </span>
+      </div>
+    );
   }
 
   if (authState === "unauth" || authState === "mfa_needed") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F5F3EE] px-5">
-        <div className="w-full max-w-md rounded-[28px] bg-[#FFFFFF] p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FFF0F0]">
-            <ShieldCheck className="h-6 w-6 text-[#C8102E]" aria-hidden="true" />
+      <div className="flex min-h-screen items-center justify-center bg-[#050505] px-5 text-[#F5F5F7]">
+        <div className="liquid-glass w-full max-w-md rounded-[32px] p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#FF453A]/30 bg-[#FF453A]/12">
+            <ShieldCheck className="h-6 w-6 text-[#FF453A]" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 font-display text-3xl font-extrabold uppercase text-[#0B0B0B]">
+          <h1 className="mt-5 text-2xl font-semibold tracking-tight text-[#F5F5F7] sm:text-3xl">
             {authState === "mfa_needed" ? "MFA Verification Required" : "Authorized Staff Only"}
           </h1>
-          <p className="mt-2 text-sm text-[#777777]">
+          <p className="mt-2.5 text-sm leading-relaxed text-[#AEAEB2]">
             Administrative access requires an authorized staff role and a verified TOTP MFA session.
           </p>
-          <div className="mt-6 flex flex-col gap-2.5">
-            <Link href="/login" className="inline-flex h-11 items-center justify-center rounded-full bg-[#0B0B0B] text-xs font-bold uppercase tracking-[0.1em] text-white hover:bg-[#C8102E]">
+          <div className="mt-7 flex flex-col gap-2.5">
+            <Link href="/login" className="inline-flex h-12 items-center justify-center rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#080808] transition-all hover:bg-white active:scale-[0.98]">
               Sign In With MFA
             </Link>
-            <Link href="/" className="text-xs font-medium text-[#777777] hover:text-[#0B0B0B]">
+            <Link href="/" className="pt-1 text-xs font-medium text-[#AEAEB2] hover:text-[#F5F5F7]">
               Return to Public Site
             </Link>
           </div>
@@ -157,21 +169,30 @@ export default function AdminConsolePage() {
     : [];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F3EE] text-[#0B0B0B]">
-      {/* Compact Top Navigation */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-black/10 bg-[#FFFFFF] px-4">
+    <div className="flex min-h-screen flex-col bg-[#050505] text-[#F5F5F7]">
+      {/* Subtle atmospheric top glow echoing public canvas — zero ads */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[340px] bg-[radial-gradient(60%_100%_at_50%_0%,rgba(200,16,46,0.14),transparent_72%)]"
+      />
+
+      {/* Compact Liquid Glass Top Navigation */}
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.08] bg-[#080808]/80 px-4 backdrop-blur-xl sm:px-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
             onClick={() => setSidebarOpen((v) => !v)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-black/5"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.10] bg-white/[0.05] text-[#F5F5F7] transition-colors hover:bg-white/[0.12]"
           >
             {sidebarOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
           </button>
-          <span className="h-4 w-1 rounded-full bg-[#FF0808]" aria-hidden="true" />
-          <span className="text-sm font-bold tracking-tight">Operations Console</span>
-          <span className="hidden rounded-full bg-[#F5F3EE] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-[#777777] sm:inline">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#FF453A]" aria-hidden="true" />
+          <span className="text-sm font-semibold tracking-tight text-[#F5F5F7]">
+            The Fighter Project
+          </span>
+          <span className="hidden text-xs text-[#8E8E93] sm:inline">/ Console</span>
+          <span className="hidden rounded-full border border-white/[0.12] bg-white/[0.06] px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#C7C7CC] md:inline">
             {roles.join(", ")}
           </span>
         </div>
@@ -179,34 +200,37 @@ export default function AdminConsolePage() {
         <div className="flex items-center gap-3">
           <label className="relative hidden items-center sm:flex">
             <span className="sr-only">Filter table rows</span>
-            <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#777777]" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#8E8E93]" aria-hidden="true" />
             <input
               type="search"
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
               placeholder="Search records..."
-              className="h-8 w-52 rounded-full bg-[#F5F3EE] pl-8 pr-3 text-xs text-[#0B0B0B] placeholder-[#777777]"
+              className="ios-bubble-input h-9 w-56 rounded-full pl-9 pr-3 text-xs"
             />
           </label>
-          <Link href="/" className="text-xs font-medium text-[#777777] hover:text-[#0B0B0B]">
+          <Link
+            href="/"
+            className="inline-flex h-9 items-center rounded-full border border-white/[0.12] bg-white/[0.05] px-4 text-xs font-medium text-[#F5F5F7] transition-colors hover:bg-white/[0.12]"
+          >
             Public Site
           </Link>
         </div>
       </header>
 
-      <div className="flex flex-1">
+      <div className="relative z-10 flex flex-1 flex-col md:flex-row">
         {sidebarOpen && (
-          <aside className="w-56 shrink-0 border-r border-black/10 bg-[#FFFFFF] p-3">
-            <nav aria-label="Admin sections" className="space-y-0.5">
+          <aside className="w-full shrink-0 border-b border-white/[0.08] bg-[#080808]/65 p-3 backdrop-blur-xl md:w-60 md:border-b-0 md:border-r md:p-4">
+            <nav aria-label="Admin sections" className="flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:space-y-1 md:overflow-visible md:pb-0">
               {SIDEBAR_ITEMS.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => setSection(item.key)}
-                  className={`flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
+                  className={`flex shrink-0 items-center rounded-full px-3.5 py-2 text-left text-xs font-medium transition-all duration-200 md:w-full md:rounded-2xl ${
                     section === item.key
-                      ? "bg-[#C8102E] text-white"
-                      : "text-[#4A4A4A] hover:bg-[#F5F3EE] hover:text-[#0B0B0B]"
+                      ? "bg-[#F5F5F7] text-[#080808] shadow-sm"
+                      : "text-[#AEAEB2] hover:bg-white/[0.07] hover:text-[#F5F5F7]"
                   }`}
                 >
                   {item.label}
@@ -216,7 +240,7 @@ export default function AdminConsolePage() {
             {section === "ledger" && (
               <a
                 href="/api/bff/admin/reports/ledger.csv"
-                className="mt-4 block rounded-lg border border-black/15 px-3 py-2 text-center text-xs font-semibold text-[#0B0B0B] hover:border-[#C8102E]"
+                className="mt-4 block rounded-full border border-white/[0.16] bg-white/[0.06] px-3 py-2 text-center text-xs font-semibold text-[#F5F5F7] transition-colors hover:bg-white/[0.12]"
               >
                 Export Ledger CSV
               </a>
@@ -224,26 +248,37 @@ export default function AdminConsolePage() {
           </aside>
         )}
 
-        <div className="flex-1 p-5 lg:p-8">
-          <div className="mb-5 flex items-center justify-between">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0B0B0B]">
-              {SIDEBAR_ITEMS.find((i) => i.key === section)?.label}
-            </h1>
-            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#777777]">
+        <div key={section} className="nav-sheet-enter flex-1 p-5 lg:p-9">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#FF453A]">
+                Operations Workspace
+              </p>
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#F5F5F7] sm:text-3xl">
+                {SIDEBAR_ITEMS.find((i) => i.key === section)?.label}
+              </h1>
+            </div>
+            <span className="rounded-full border border-white/[0.10] bg-white/[0.04] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.1em] text-[#AEAEB2]">
               Ad-Free · Dual-Control Enforced
             </span>
           </div>
 
-          {error && (
-            <div role="alert" className="mb-5 rounded-xl border border-[#C8102E]/30 bg-[#FFF5F5] p-4 text-sm text-[#C8102E]">
+          {error && section !== "announcements" && (
+            <div role="alert" className="mb-5 rounded-2xl border border-[#FF453A]/30 bg-[#FF453A]/10 p-4 text-sm text-[#FF857D]">
               {error}
             </div>
           )}
 
+          {section === "fighters" && (
+            <FighterOnboardingForm onCreated={() => setRefreshTick((t) => t + 1)} />
+          )}
+
+          {section === "announcements" && <AnnouncementsManager />}
+
           {section === "overview" && payload && !Array.isArray(payload) && (
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { l: "Verified Donations", v: formatInr(Number(payload.verified_donations_paise || 0)) },
+                { l: "Verified Support", v: formatInr(Number(payload.verified_donations_paise || 0)) },
                 { l: "Active Campaigns", v: String(payload.active_campaigns ?? 0) },
                 { l: "Pending Purchases", v: String(payload.pending_purchases ?? 0) },
                 { l: "Completed Deliveries", v: String(payload.completed_deliveries ?? 0) },
@@ -252,33 +287,33 @@ export default function AdminConsolePage() {
                 { l: "Draft Fighters", v: String(payload.draft_fighters ?? 0) },
                 { l: "Ad Revenue (Operating)", v: formatInr(Number(payload.ad_revenue_received_paise || 0)) },
               ].map((k) => (
-                <div key={k.l} className="rounded-2xl border border-black/[0.06] bg-[#FFFFFF] p-5">
-                  <div className="text-2xl font-bold text-[#0B0B0B]">{k.v}</div>
-                  <div className="mt-1 text-xs text-[#777777]">{k.l}</div>
+                <div key={k.l} className="liquid-glass liquid-glass-interactive rounded-[28px] p-6 transition-transform duration-300 hover:-translate-y-0.5">
+                  <div className="text-2xl font-semibold tabular-nums text-[#F5F5F7] sm:text-3xl">{k.v}</div>
+                  <div className="mt-1.5 text-xs text-[#AEAEB2]">{k.l}</div>
                 </div>
               ))}
             </div>
           )}
 
-          {section !== "overview" && payload && (
-            <div className="overflow-x-auto rounded-2xl border border-black/[0.06] bg-[#FFFFFF]">
+          {section !== "overview" && section !== "announcements" && payload && (
+            <div className="liquid-glass overflow-x-auto rounded-[28px]">
               {Array.isArray(payload) ? (
                 rows.length === 0 ? (
-                  <p className="p-8 text-sm text-[#777777]">No matching records found.</p>
+                  <p className="p-8 text-sm text-[#AEAEB2]">No matching records found.</p>
                 ) : (
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-black/10 bg-[#F5F3EE] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#777777]">
+                    <thead className="border-b border-white/[0.10] bg-white/[0.04] text-[11px] font-medium uppercase tracking-[0.06em] text-[#AEAEB2]">
                       <tr>
                         {Object.keys(rows[0] ?? {}).slice(0, 7).map((k) => (
-                          <th key={k} className="px-4 py-3">{k}</th>
+                          <th key={k} className="px-5 py-3.5">{k}</th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-black/[0.06]">
+                    <tbody className="divide-y divide-white/[0.06]">
                       {rows.map((row, idx) => (
-                        <tr key={String(row.id ?? idx)} className="hover:bg-[#F5F3EE]/50">
+                        <tr key={String(row.id ?? idx)} className="transition-colors hover:bg-white/[0.04]">
                           {Object.entries(row).slice(0, 7).map(([k, v]) => (
-                            <td key={k} className="px-4 py-3 text-[#0B0B0B]">
+                            <td key={k} className="px-5 py-3.5 text-[#F5F5F7]">
                               {k.endsWith("_paise") && typeof v === "number"
                                 ? formatInr(v)
                                 : k.endsWith("_at") && typeof v === "string"
@@ -294,7 +329,7 @@ export default function AdminConsolePage() {
                   </table>
                 )
               ) : (
-                <pre className="whitespace-pre-wrap p-6 text-xs text-[#0B0B0B]">
+                <pre className="whitespace-pre-wrap p-6 font-mono text-xs text-[#C7C7CC]">
                   {JSON.stringify(payload, null, 2)}
                 </pre>
               )}

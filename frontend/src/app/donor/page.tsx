@@ -149,7 +149,7 @@ export default function DonorDashboardPage() {
       <div className="mx-auto max-w-[1160px] space-y-10 px-5 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.10] pb-6">
           <div>
-            <p className="text-xs font-medium text-[#FF453A]">Donor account · Ad-free</p>
+            <p className="text-xs font-medium text-[#FF453A]">Supporter account · Ad-free</p>
             <h1 className="mt-1 text-4xl font-bold tracking-tight text-[#F5F5F7]">{user.full_name}</h1>
             <p className="text-xs text-[#8E8E93]">{user.email}</p>
           </div>

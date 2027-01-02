@@ -1134,3 +1134,17 @@ pub async fn public_ads_config(
         placements,
     }))
 }
+
+pub async fn list_announcements(
+    State(state): State<AppState>,
+) -> ApiResult<Json<serde_json::Value>> {
+    let value: Option<serde_json::Value> =
+        sqlx::query_scalar("SELECT value FROM platform_settings WHERE key = 'announcements'")
+            .fetch_optional(&state.pool)
+            .await?;
+
+    Ok(Json(match value {
+        Some(v) if v.is_array() => v,
+        _ => serde_json::json!([]),
+    }))
+}

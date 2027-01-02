@@ -4,6 +4,7 @@ import { getBackendBaseUrl } from "@/server/api";
 // Explicit allowlist of BFF endpoints — NEVER an unrestricted generic proxy.
 const ALLOWLIST: Array<{ method: string; pattern: RegExp }> = [
   { method: "GET", pattern: /^\/config\/public$/ },
+  { method: "GET", pattern: /^\/announcements$/ },
   { method: "GET", pattern: /^\/impact\/stats$/ },
   { method: "GET", pattern: /^\/transparency$/ },
   { method: "GET", pattern: /^\/fighters$/ },

@@ -31,11 +31,12 @@ const MOBILE_PRIMARY_LINKS = [
 ];
 
 const MORE_LINKS = [
+  { href: "/announcements", label: "Announcements", desc: "Latest team updates & notices" },
   { href: "/transparency", label: "Transparency", desc: "Public accounts & allocations" },
   { href: "/stories", label: "Fighter Stories", desc: "Documentary dispatches" },
   { href: "/track", label: "Track Support", desc: "Private receipt & delivery status" },
   { href: "/policies/safeguarding-policy", label: "Safeguarding", desc: "Athlete consent & protection" },
-  { href: "/policies/donation-policy", label: "Donation Policy", desc: "Zero-commission terms" },
+  { href: "/policies/donation-policy", label: "Support Policy", desc: "Zero-commission terms" },
 ];
 
 /**
@@ -201,7 +202,7 @@ export function Navbar({ brandName }: NavbarProps) {
         <div className="hidden items-center gap-2 lg:flex">
           <Link
             href="/donor"
-            aria-label="Donor account"
+            aria-label="Supporter account"
             title="Account"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.10] bg-white/[0.055] text-[#F5F5F7] transition-all hover:bg-white/[0.13] active:scale-[0.95]"
           >
@@ -304,6 +305,13 @@ export function Navbar({ brandName }: NavbarProps) {
                     <div className="mb-2.5 text-xs font-medium text-[#8E8E93]">Support &amp; Policies</div>
                     <div className="grid grid-cols-2 gap-2">
                       <Link
+                        href="/announcements"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-h-[44px] items-center rounded-2xl border border-white/[0.08] bg-white/[0.04] px-3.5 text-xs font-medium text-[#F5F5F7]"
+                      >
+                        Announcements
+                      </Link>
+                      <Link
                         href="/track"
                         onClick={() => setMobileOpen(false)}
                         className="flex min-h-[44px] items-center rounded-2xl border border-white/[0.08] bg-white/[0.04] px-3.5 text-xs font-medium text-[#F5F5F7]"
@@ -313,7 +321,7 @@ export function Navbar({ brandName }: NavbarProps) {
                       <Link
                         href="/policies/safeguarding-policy"
                         onClick={() => setMobileOpen(false)}
-                        className="flex min-h-[44px] items-center rounded-2xl border border-white/[0.08] bg-white/[0.04] px-3.5 text-xs font-medium text-[#F5F5F7]"
+                        className="col-span-2 flex min-h-[44px] items-center rounded-2xl border border-white/[0.08] bg-white/[0.04] px-3.5 text-xs font-medium text-[#F5F5F7]"
                       >
                         Safeguarding
                       </Link>

@@ -63,7 +63,7 @@ export default async function TransparencyPage() {
           <strong className="mt-2 inline-block text-[#F5F5F7]">Legal &amp; tax status:</strong>{" "}
           {config.tax_exemption_claim_enabled
             ? config.tax_exemption_label
-            : "Tax-exemption eligibility (such as 80G) and international donation authorization (FCRA) are not claimed until official approvals are confirmed."}
+            : "Tax-exemption eligibility (such as 80G) and international support authorization (FCRA) are not claimed until official approvals are confirmed."}
         </div>
       </div>
     </div>

@@ -43,32 +43,36 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#080808] p-3 pt-20 text-[#F5F5F7] sm:p-5 sm:pt-24 lg:grid-cols-2 lg:gap-8 lg:p-6 lg:pt-24">
-      {/* Left Rounded Cinematic Panel */}
-      <div className="relative flex h-56 items-end overflow-hidden rounded-[28px] bg-[#101012] p-6 sm:h-64 sm:p-10 lg:h-[calc(100svh-7.5rem)] lg:min-h-[600px] lg:rounded-[32px]">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#080808] text-[#F5F5F7] lg:grid lg:grid-cols-12">
+      {/* Seamless Edge-to-Edge Blended Photography */}
+      <div className="relative h-64 w-full shrink-0 overflow-hidden sm:h-72 lg:min-h-screen lg:h-full lg:col-span-7">
         <Image
           src="/images/hero-ring.jpg"
           alt="Classic boxing ring lit by morning light"
           fill
           priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="object-cover"
+          sizes="(max-width: 1024px) 100vw, 62vw"
+          className="pointer-events-none object-cover object-center"
         />
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/35 to-[#080808]/20"
+          className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,8,8,0.18)_0%,rgba(8,8,8,0.12)_38%,rgba(8,8,8,0.72)_78%,#080808_100%)] lg:block"
           aria-hidden="true"
         />
-        <div className="relative z-10 max-w-sm">
-          <p className="text-xs font-medium text-white/85">The Fighter Project</p>
-          <p className="mt-1 text-lg font-semibold text-[#F5F5F7] sm:text-xl">
+        <div
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.52)_0%,rgba(8,8,8,0.12)_36%,rgba(8,8,8,0.68)_76%,#080808_100%)]"
+          aria-hidden="true"
+        />
+        <div className="absolute inset-x-0 bottom-0 z-10 max-w-md px-6 pb-6 sm:px-10 sm:pb-8 lg:px-12 lg:pb-14">
+          <p className="text-xs font-medium tracking-wide text-[#FF453A]">The Fighter Project</p>
+          <p className="mt-1.5 text-lg font-semibold leading-snug text-[#F5F5F7] sm:text-2xl">
             Sponsor gear directly. Follow every delivery from ring to receipt.
           </p>
         </div>
       </div>
 
-      {/* Right Clean Black iOS Form */}
-      <div className="flex items-center justify-center px-3 py-10 sm:px-8 lg:py-12">
-        <div className="w-full max-w-[420px]">
+      {/* Right Clean Black iOS Form — seamlessly merged */}
+      <div className="relative z-10 flex flex-1 items-center justify-center bg-[#080808] px-6 pb-14 pt-6 sm:px-10 lg:col-span-5 lg:-ml-16 lg:bg-transparent lg:px-10 lg:pb-16 lg:pl-0 lg:pt-24 xl:px-14">
+        <div className="w-full max-w-[400px]">
           <div className="liquid-glass-overlay mb-6 inline-flex h-12 w-12 items-center justify-center rounded-full text-[#F5F5F7]">
             <UserPlus className="h-5 w-5" aria-hidden="true" />
           </div>
@@ -161,7 +165,7 @@ export default function RegisterPage() {
                 disabled={busy}
                 className="mt-2 h-12 w-full rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#080808] transition-all hover:bg-white active:scale-[0.98] disabled:opacity-50"
               >
-                {busy ? "Creating account..." : "Create donor account"}
+                {busy ? "Creating account..." : "Create supporter account"}
               </button>
 
               <p className="pt-4 text-center text-sm text-[#8E8E93]">

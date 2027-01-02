@@ -1,6 +1,7 @@
 import "server-only";
 
 import type {
+  AnnouncementItem,
   ContentPage,
   EquipmentCategory,
   FighterProfile,
@@ -109,4 +110,13 @@ export async function getPublicProofs(): Promise<PublicProof[]> {
 
 export async function getContentPage(slug: string): Promise<ContentPage | null> {
   return fetchBackendJson<ContentPage>(`/api/v1/pages/${encodeURIComponent(slug)}`);
+}
+
+export async function getAnnouncements(): Promise<AnnouncementItem[]> {
+  const data = await fetchBackendJson<AnnouncementItem[]>("/api/v1/announcements");
+  if (!Array.isArray(data)) return [];
+  return [...data].sort((a, b) => {
+    if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
+    return Date.parse(b.published_at || "") - Date.parse(a.published_at || "");
+  });
 }

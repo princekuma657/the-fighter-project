@@ -168,3 +168,19 @@ export interface ContentPage {
   ads_eligible: boolean;
   updated_at: string;
 }
+
+export type AnnouncementCategory =
+  | "Announcement"
+  | "Equipment Drive"
+  | "Delivery Update"
+  | "Safety Notice"
+  | "Platform";
+
+export interface AnnouncementItem {
+  id: string;
+  title: string;
+  body: string;
+  category: AnnouncementCategory;
+  is_pinned: boolean;
+  published_at: string;
+}

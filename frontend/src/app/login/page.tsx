@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, ShieldCheck, User } from "lucide-react";
+import QRCode from "qrcode";
+import { Check, Copy, Eye, EyeOff, ShieldCheck, Smartphone, User } from "lucide-react";
 
 /**
  * Premium dark split-screen Sign In page for The Fighter Project.
@@ -19,9 +20,44 @@ export default function LoginPage() {
   const [step, setStep] = useState<"credentials" | "mfa_verify" | "mfa_setup">("credentials");
   const [mfaSecret, setMfaSecret] = useState<string | null>(null);
   const [otpauthUri, setOtpauthUri] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState(false);
+  const [qrFailed, setQrFailed] = useState(false);
+  const qrCanvasRef = useRef<HTMLCanvasElement>(null);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Render QR code strictly client-side on <canvas> so the TOTP secret NEVER leaves the browser
+  useEffect(() => {
+    if (step !== "mfa_setup" || !otpauthUri || !qrCanvasRef.current) return;
+    let cancelled = false;
+    QRCode.toCanvas(qrCanvasRef.current, otpauthUri, {
+      width: 212,
+      margin: 1,
+      errorCorrectionLevel: "M",
+      color: { dark: "#0B0B0B", light: "#FFFFFF" },
+    })
+      .then(() => {
+        if (!cancelled) setQrFailed(false);
+      })
+      .catch(() => {
+        if (!cancelled) setQrFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [step, otpauthUri]);
+
+  async function copySetupKey() {
+    if (!mfaSecret) return;
+    try {
+      await navigator.clipboard.writeText(mfaSecret);
+      setCopiedKey(true);
+      window.setTimeout(() => setCopiedKey(false), 2000);
+    } catch {
+      setCopiedKey(false);
+    }
+  }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -91,35 +127,42 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#080808] p-3 pt-20 text-[#F5F5F7] sm:p-5 sm:pt-24 lg:grid-cols-2 lg:gap-8 lg:p-6 lg:pt-24">
-      {/* Left Rounded Cinematic Editorial Panel */}
-      <div className="relative flex h-56 items-end overflow-hidden rounded-[28px] bg-[#101012] p-6 sm:h-64 sm:p-10 lg:h-[calc(100svh-7.5rem)] lg:min-h-[600px] lg:rounded-[32px]">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#080808] text-[#F5F5F7] lg:grid lg:grid-cols-12">
+      {/* Seamless Edge-to-Edge Blended Editorial Photography */}
+      <div className="relative h-64 w-full shrink-0 overflow-hidden sm:h-72 lg:min-h-screen lg:h-full lg:col-span-7">
         <Image
           src="/images/login-gloves.webp"
           alt="Weathered matte-black and deep-crimson leather boxing gloves beside coiled hand wraps under warm studio rim lighting"
           fill
           priority
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="pointer-events-none object-cover object-center"
+          sizes="(max-width: 1024px) 100vw, 62vw"
+          className="pointer-events-none object-cover object-[50%_42%] lg:object-center"
         />
+        {/* Seamless horizontal melt into #080808 form side on desktop */}
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/92 via-[#080808]/25 to-[#080808]/20"
+          className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,8,8,0.18)_0%,rgba(8,8,8,0.06)_38%,rgba(8,8,8,0.68)_78%,#080808_100%)] lg:block"
           aria-hidden="true"
         />
-        <div className="relative z-10 max-w-sm">
-          <p className="text-xs font-medium text-[#FF453A]">The Fighter Project</p>
-          <p className="mt-1 text-lg font-semibold text-[#F5F5F7] sm:text-xl">
+        {/* Soft top & bottom melt (also seamlessly blends into mobile form below) */}
+        <div
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,8,0.52)_0%,rgba(8,8,8,0.08)_36%,rgba(8,8,8,0.62)_76%,#080808_100%)]"
+          aria-hidden="true"
+        />
+        {/* Story nested directly inside the blended photo */}
+        <div className="absolute inset-x-0 bottom-0 z-10 max-w-md px-6 pb-6 sm:px-10 sm:pb-8 lg:px-12 lg:pb-14">
+          <p className="text-xs font-medium tracking-wide text-[#FF453A]">The Fighter Project</p>
+          <p className="mt-1.5 text-lg font-semibold leading-snug text-[#F5F5F7] sm:text-2xl">
             Built for fighters. Powered by people.
           </p>
-          <p className="mt-1.5 hidden text-xs leading-relaxed text-[#C7C7CC] sm:block">
+          <p className="mt-2 hidden text-sm leading-relaxed text-[#C7C7CC]/90 sm:block">
             Track your gear sponsorships, receipts, and verified delivery updates in one private space.
           </p>
         </div>
       </div>
 
-      {/* Right Clean Black iOS Form Panel */}
-      <div className="flex items-center justify-center px-3 py-10 sm:px-8 lg:py-12">
-        <div className="w-full max-w-[420px]">
+      {/* Right Clean Black iOS Form — seamlessly merged with zero dividing seam */}
+      <div className="relative z-10 flex flex-1 items-center justify-center bg-[#080808] px-6 pb-14 pt-6 sm:px-10 lg:col-span-5 lg:-ml-16 lg:bg-transparent lg:px-10 lg:pb-16 lg:pl-0 lg:pt-24 xl:px-14">
+        <div className="w-full max-w-[400px]">
           <div className="liquid-glass-overlay mb-6 inline-flex h-12 w-12 items-center justify-center rounded-full text-[#F5F5F7]">
             {step === "credentials" ? (
               <User className="h-5 w-5" aria-hidden="true" />
@@ -232,12 +275,66 @@ export default function LoginPage() {
               </p>
             </form>
           ) : (
-            <form onSubmit={handleMfaSubmit} className="mt-8 space-y-4">
+            <form onSubmit={handleMfaSubmit} className="mt-8 space-y-5">
               {step === "mfa_setup" && mfaSecret && (
-                <div className="space-y-2 rounded-[24px] border border-white/[0.10] bg-[#1C1C1E] p-4 text-xs text-[#AEAEB2]">
-                  <p className="font-semibold text-[#F5F5F7]">Authenticator setup key</p>
-                  <p className="break-all font-mono text-[#F5F5F7]">{mfaSecret}</p>
-                  {otpauthUri && <p className="break-all text-[11px] text-[#8E8E93]">{otpauthUri}</p>}
+                <div className="space-y-4 rounded-[28px] border border-white/[0.12] bg-[#141416] p-5 text-xs text-[#C7C7CC]">
+                  {otpauthUri && (
+                    <div className="flex flex-col items-center gap-3.5">
+                      <p className="text-center text-xs font-medium text-[#F5F5F7]">
+                        Scan this QR code with Google Authenticator
+                      </p>
+                      <div className="flex items-center justify-center rounded-3xl bg-white p-3 shadow-lg">
+                        <canvas
+                          ref={qrCanvasRef}
+                          width={212}
+                          height={212}
+                          aria-label="Authenticator app QR code"
+                          className="block h-[212px] w-[212px]"
+                        />
+                      </div>
+                      {qrFailed && (
+                        <p className="text-center text-[11px] text-[#FF857D]">
+                          QR preview unavailable — use the button or manual key below.
+                        </p>
+                      )}
+                      <a
+                        href={otpauthUri}
+                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-white/[0.16] bg-white/[0.08] px-4 text-xs font-semibold text-[#F5F5F7] transition-all hover:bg-white/[0.14] active:scale-[0.98]"
+                      >
+                        <Smartphone className="h-4 w-4 text-[#FF453A]" aria-hidden="true" />
+                        Open in Google Authenticator
+                      </a>
+                      <p className="text-center text-[11px] leading-relaxed text-[#8E8E93]">
+                        On your phone, tap the button above to add this account automatically. Every future admin sign-in requires a fresh 6-digit code.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="space-y-2 border-t border-white/[0.08] pt-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-[#AEAEB2]">Manual setup key</span>
+                      <button
+                        type="button"
+                        onClick={() => void copySetupKey()}
+                        className="inline-flex items-center gap-1 rounded-full border border-white/[0.14] px-2.5 py-1 text-[11px] font-medium text-[#F5F5F7] hover:bg-white/[0.10]"
+                      >
+                        {copiedKey ? (
+                          <>
+                            <Check className="h-3 w-3 text-[#6EE7B7]" aria-hidden="true" />
+                            Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" aria-hidden="true" />
+                            Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <p className="break-all rounded-xl bg-black/40 px-3 py-2 font-mono text-[11px] text-[#F5F5F7]">
+                      {mfaSecret}
+                    </p>
+                  </div>
                 </div>
               )}
               <div>
@@ -248,10 +345,12 @@ export default function LoginPage() {
                   id="mfa-code"
                   type="text"
                   required
+                  inputMode={step === "mfa_setup" ? "numeric" : "text"}
                   autoComplete="one-time-code"
+                  placeholder={step === "mfa_setup" ? "123456" : "6-digit code or recovery code"}
                   value={mfaCode}
                   onChange={(e) => setMfaCode(e.target.value)}
-                  className="ios-bubble-input mt-2 h-12 w-full rounded-2xl px-4 text-sm tracking-widest"
+                  className="ios-bubble-input mt-2 h-12 w-full rounded-2xl px-4 text-center text-base font-semibold tracking-[0.25em]"
                 />
               </div>
               {error && (
@@ -264,7 +363,7 @@ export default function LoginPage() {
                 disabled={busy}
                 className="h-12 w-full rounded-full bg-[#F5F5F7] text-sm font-semibold text-[#080808] transition-all hover:bg-white active:scale-[0.98]"
               >
-                {busy ? "Verifying..." : "Verify & continue"}
+                {busy ? "Verifying..." : step === "mfa_setup" ? "Verify & activate MFA" : "Verify & continue"}
               </button>
             </form>
           )}

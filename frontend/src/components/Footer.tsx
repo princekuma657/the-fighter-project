@@ -105,6 +105,7 @@ export function Footer({ config }: { config: PublicConfig }) {
               <li><Link href="/impact" className="editorial-link hover:text-[#F5F5F7]">Our Impact</Link></li>
               <li><Link href="/how-it-works" className="editorial-link hover:text-[#F5F5F7]">How It Works</Link></li>
               <li><Link href="/stories" className="editorial-link hover:text-[#F5F5F7]">Fighter Stories</Link></li>
+              <li><Link href="/announcements" className="editorial-link hover:text-[#F5F5F7]">Announcements</Link></li>
               <li><Link href="/about" className="editorial-link hover:text-[#F5F5F7]">About</Link></li>
             </ul>
           </div>
@@ -114,7 +115,7 @@ export function Footer({ config }: { config: PublicConfig }) {
             <ul className="mt-5 space-y-3 text-sm text-[#C7C7CC]">
               <li><Link href="/donate" className="editorial-link hover:text-[#F5F5F7]">Support</Link></li>
               <li><Link href="/track" className="editorial-link hover:text-[#F5F5F7]">Track Support</Link></li>
-              <li><Link href="/donor" className="editorial-link hover:text-[#F5F5F7]">Donor Account</Link></li>
+              <li><Link href="/donor" className="editorial-link hover:text-[#F5F5F7]">Supporter Account</Link></li>
               <li>
                 {realEmail ? (
                   <a href={`mailto:${config.support_email}`} className="editorial-link hover:text-[#F5F5F7]">
@@ -131,7 +132,7 @@ export function Footer({ config }: { config: PublicConfig }) {
             <h3 className="text-xs font-medium text-[#8E8E93]">Trust &amp; Safety</h3>
             <ul className="mt-5 grid grid-cols-2 gap-3 text-sm text-[#C7C7CC] sm:grid-cols-1">
               <li><Link href="/transparency" className="editorial-link hover:text-[#F5F5F7]">Transparency</Link></li>
-              <li><Link href="/policies/donation-policy" className="editorial-link hover:text-[#F5F5F7]">Donation Policy</Link></li>
+              <li><Link href="/policies/donation-policy" className="editorial-link hover:text-[#F5F5F7]">Support Policy</Link></li>
               <li><Link href="/policies/refund-policy" className="editorial-link hover:text-[#F5F5F7]">Refund Policy</Link></li>
               <li><Link href="/policies/privacy-policy" className="editorial-link hover:text-[#F5F5F7]">Privacy Policy</Link></li>
               <li><Link href="/policies/terms-of-use" className="editorial-link hover:text-[#F5F5F7]">Terms of Use</Link></li>
@@ -167,7 +168,7 @@ export function Footer({ config }: { config: PublicConfig }) {
               </p>
               <p>
                 Campaign photography is illustrative editorial artwork and does not depict verified
-                charity beneficiaries. © {new Date().getFullYear()} The Fighter Project.
+                verified athletes. © {new Date().getFullYear()} The Fighter Project.
               </p>
             </div>
 

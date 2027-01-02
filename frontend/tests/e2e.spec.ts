@@ -27,6 +27,23 @@ test.describe("The Fighter Project — Signature Motion, Mobile Menu, Auth, Resp
     const footerWordmark = await page.locator("footer .font-poster").innerText();
     expect(footerWordmark.trim()).toBe("THE FIGHTER PROJECT.");
     expect(footerWordmark.toUpperCase()).not.toContain("DONATION");
+    expect(bodyText.toUpperCase()).not.toMatch(/\bDONATIONS?\b/);
+
+    // Spotlight interactive image loads cleanly (wait for lazy load on mobile)
+    const spotlightImg = page.locator('img[src*="spotlight-gloves"]').first();
+    await spotlightImg.scrollIntoViewIfNeeded();
+    await expect(spotlightImg).toBeVisible();
+    const spotlightLoaded = await spotlightImg.evaluate(async (el: HTMLImageElement) => {
+      if (!el.complete) {
+        await new Promise((r) => {
+          el.addEventListener("load", r, { once: true });
+          el.addEventListener("error", r, { once: true });
+          setTimeout(r, 4000);
+        });
+      }
+      return el.complete && el.naturalWidth > 0;
+    });
+    expect(spotlightLoaded).toBeTruthy();
 
     // Scroll forward to footer and back to top cleanly
     const h = await page.evaluate(() => document.body.scrollHeight);
@@ -192,13 +209,30 @@ test.describe("The Fighter Project — Signature Motion, Mobile Menu, Auth, Resp
       );
       expect(overflow, `Horizontal overflow on / at ${width}px`).toBeFalsy();
     }
-    for (const route of ["/fighters", "/donate", "/login", "/register"]) {
+    for (const route of ["/fighters", "/announcements", "/donate", "/login", "/register"]) {
       await page.setViewportSize({ width: 320, height: 740 });
       await page.goto(route, { waitUntil: "networkidle" });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
       );
       expect(overflow, `Horizontal overflow on ${route} at 320px`).toBeFalsy();
+    }
+  });
+
+  test("announcements page renders cleanly and sticky note links to it while staying hidden on auth", async ({ page }) => {
+    await page.goto("/announcements", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: /^Announcements\.$/i })).toBeVisible();
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    const noteTrigger = page.locator('aside[aria-label*="note"] button').first();
+    await expect(noteTrigger).toBeVisible();
+    await noteTrigger.click();
+    await expect(page.locator('aside[aria-label*="note"] a[href="/announcements"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    for (const authRoute of ["/login", "/register", "/donate", "/admin"]) {
+      await page.goto(authRoute, { waitUntil: "networkidle" });
+      await expect(page.locator('aside[aria-label*="note"]')).toHaveCount(0);
     }
   });
 

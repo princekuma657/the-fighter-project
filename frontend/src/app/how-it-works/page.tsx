@@ -22,7 +22,7 @@ const STEPS = [
   {
     n: "04",
     t: "Tracked delivery and clear proof",
-    d: "Shipment updates, condition notes, and redacted receipts appear on your donor dashboard or private guest tracking page.",
+    d: "Shipment updates, condition notes, and redacted receipts appear on your supporter dashboard or private guest tracking page.",
   },
 ];
 

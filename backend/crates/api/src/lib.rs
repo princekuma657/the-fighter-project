@@ -40,6 +40,7 @@ async fn openapi_spec() -> Json<serde_json::Value> {
             "/healthz": { "get": { "summary": "Liveness probe" } },
             "/readyz": { "get": { "summary": "Database readiness probe" } },
             "/api/v1/config/public": { "get": { "summary": "Public brand, compliance, and feature configuration" } },
+            "/api/v1/announcements": { "get": { "summary": "Published platform announcements for the edge note and announcements page" } },
             "/api/v1/impact/stats": { "get": { "summary": "Real database-derived impact metrics" } },
             "/api/v1/transparency": { "get": { "summary": "Ledger-derived financial transparency breakdown" } },
             "/api/v1/fighters": { "get": { "summary": "Search & filter published fighters" } },
@@ -75,6 +76,7 @@ pub fn build_router(state: AppState) -> Router {
     let api_v1 = Router::new()
         // Public
         .route("/config/public", get(public::public_config))
+        .route("/announcements", get(public::list_announcements))
         .route("/impact/stats", get(public::impact_stats))
         .route("/transparency", get(public::transparency_report))
         .route("/equipment-categories", get(public::equipment_categories))

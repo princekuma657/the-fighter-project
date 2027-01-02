@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Barlow_Condensed, Inter } from "next/font/google";
 import { AppChrome } from "@/components/AppChrome";
-import { getPublicConfig } from "@/server/api";
+import { getAnnouncements, getPublicConfig } from "@/server/api";
 import "./globals.css";
 
 const anton = Anton({
@@ -64,7 +64,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const config = await getPublicConfig();
+  const [config, announcements] = await Promise.all([
+    getPublicConfig(),
+    getAnnouncements(),
+  ]);
   return (
     <html lang="en" className={`${anton.variable} ${barlowCondensed.variable} ${inter.variable}`}>
       <body className="flex min-h-screen flex-col bg-[#050505] text-[#F5F5F7] antialiased">
@@ -74,7 +77,9 @@ export default async function RootLayout({
         >
           Skip to main content
         </a>
-        <AppChrome config={config}>{children}</AppChrome>
+        <AppChrome config={config} announcements={announcements}>
+          {children}
+        </AppChrome>
       </body>
     </html>
   );

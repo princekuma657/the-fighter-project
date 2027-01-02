@@ -1865,6 +1865,146 @@ pub struct UpdateSettingRequest {
     pub value: serde_json::Value,
 }
 
+fn normalize_announcements(raw: &serde_json::Value) -> Result<serde_json::Value, DomainError> {
+    let items = raw.as_array().ok_or_else(|| {
+        DomainError::Validation("Announcements must be a JSON array.".to_string())
+    })?;
+    if items.len() > 50 {
+        return Err(DomainError::Validation(
+            "A maximum of 50 announcements may be stored.".to_string(),
+        ));
+    }
+
+    let mut seen_ids = std::collections::HashSet::new();
+    let mut parsed: Vec<(bool, DateTime<Utc>, serde_json::Value)> = Vec::with_capacity(items.len());
+
+    for item in items {
+        let obj = item.as_object().ok_or_else(|| {
+            DomainError::Validation("Each announcement must be an object.".to_string())
+        })?;
+
+        for k in obj.keys() {
+            if !matches!(
+                k.as_str(),
+                "id" | "title" | "body" | "category" | "is_pinned" | "published_at"
+            ) {
+                return Err(DomainError::Validation(format!(
+                    "Unexpected announcement field: {k}"
+                )));
+            }
+        }
+
+        let id = obj
+            .get("id")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .ok_or_else(|| DomainError::Validation("Announcement id is required.".to_string()))?;
+        if id.is_empty()
+            || id.len() > 80
+            || !id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        {
+            return Err(DomainError::Validation(
+                "Announcement id must use letters, digits, hyphens, or underscores only."
+                    .to_string(),
+            ));
+        }
+        if !seen_ids.insert(id.to_string()) {
+            return Err(DomainError::Validation(
+                "Duplicate announcement id is not allowed.".to_string(),
+            ));
+        }
+
+        let title = obj
+            .get("title")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .ok_or_else(|| {
+                DomainError::Validation("Announcement title is required.".to_string())
+            })?;
+        if title.is_empty()
+            || title.chars().count() > 140
+            || title
+                .chars()
+                .any(|c| c == '<' || c == '>' || c.is_control())
+        {
+            return Err(DomainError::Validation(
+                "Announcement title must be 1–140 plain-text characters.".to_string(),
+            ));
+        }
+
+        let body = obj
+            .get("body")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .ok_or_else(|| DomainError::Validation("Announcement body is required.".to_string()))?;
+        if body.is_empty()
+            || body.chars().count() > 1200
+            || body
+                .chars()
+                .any(|c| c == '<' || c == '>' || (c.is_control() && c != '\n' && c != '\r'))
+        {
+            return Err(DomainError::Validation(
+                "Announcement body must be 1–1200 plain-text characters.".to_string(),
+            ));
+        }
+
+        let category = obj
+            .get("category")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .unwrap_or("Announcement");
+        if !matches!(
+            category,
+            "Announcement" | "Equipment Drive" | "Delivery Update" | "Safety Notice" | "Platform"
+        ) {
+            return Err(DomainError::Validation(
+                "Invalid announcement category.".to_string(),
+            ));
+        }
+
+        let is_pinned = obj
+            .get("is_pinned")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+
+        let published_raw = obj
+            .get("published_at")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| {
+                DomainError::Validation(
+                    "Announcement published_at timestamp is required.".to_string(),
+                )
+            })?;
+        let published_dt = DateTime::parse_from_rfc3339(published_raw)
+            .map_err(|_| {
+                DomainError::Validation(
+                    "Announcement published_at must be a valid ISO-8601 timestamp.".to_string(),
+                )
+            })?
+            .with_timezone(&Utc);
+
+        parsed.push((
+            is_pinned,
+            published_dt,
+            serde_json::json!({
+                "id": id,
+                "title": title,
+                "body": body,
+                "category": category,
+                "is_pinned": is_pinned,
+                "published_at": published_dt.to_rfc3339(),
+            }),
+        ));
+    }
+
+    parsed.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)));
+    Ok(serde_json::Value::Array(
+        parsed.into_iter().map(|(_, _, v)| v).collect(),
+    ))
+}
+
 pub async fn update_setting_admin(
     State(state): State<AppState>,
     headers: HeaderMap,
@@ -1875,17 +2015,37 @@ pub async fn update_setting_admin(
     p.require_reauth(state.config.reauth_window_minutes)?;
     if !matches!(
         key.as_str(),
-        "brand" | "compliance" | "advertising" | "donation_policy"
+        "brand" | "compliance" | "advertising" | "donation_policy" | "announcements"
     ) {
         return Err(DomainError::Validation("Unknown setting key.".to_string()).into());
     }
+
+    let (value_to_store, default_description) = if key == "announcements" {
+        (
+            normalize_announcements(&req.value)?,
+            "Public announcements displayed in the edge note and /announcements page.",
+        )
+    } else {
+        (req.value, "Platform configuration setting.")
+    };
+
     let mut tx = state.pool.begin().await?;
-    sqlx::query("UPDATE platform_settings SET value = $1, updated_by = $2, updated_at = now() WHERE key = $3")
-        .bind(&req.value)
-        .bind(p.user_id)
-        .bind(&key)
-        .execute(&mut *tx)
-        .await?;
+    sqlx::query(
+        r#"
+        INSERT INTO platform_settings (key, value, description, updated_by, updated_at)
+        VALUES ($1, $2, $3, $4, now())
+        ON CONFLICT (key) DO UPDATE
+            SET value = EXCLUDED.value,
+                updated_by = EXCLUDED.updated_by,
+                updated_at = now()
+        "#,
+    )
+    .bind(&key)
+    .bind(&value_to_store)
+    .bind(default_description)
+    .bind(p.user_id)
+    .execute(&mut *tx)
+    .await?;
     record_audit_log(
         &mut tx,
         Some(p.user_id),

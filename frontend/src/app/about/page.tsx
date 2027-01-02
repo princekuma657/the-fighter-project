@@ -27,12 +27,12 @@ export default async function AboutPage() {
           </p>
           <p>
             Our team purchases gear from vetted vendors under independent two-person approval and
-            shares clear delivery updates with donors while protecting athletes&apos; private
+            shares clear delivery updates with supporters while protecting athletes&apos; private
             information.
           </p>
           <p>
             Operating expenses are kept separate from fighter support funds. When approved, restrained display
-            advertising may appear only on select editorial pages — never inside checkout, donor
+            advertising may appear only on select editorial pages — never inside checkout, supporter
             accounts, tracking views, or sign-in screens.
           </p>
         </div>
